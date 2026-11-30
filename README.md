@@ -83,6 +83,15 @@ When a server *prefers* a classical group but would accept a post-quantum one
 if that's all the client offered, `cipherproof` says so. The verdict is still
 `quantum-vulnerable`, because that's what a real browser gets.
 
+## A finding: 0 of 162
+
+Of GitHub's 1,000 most-followed developers, 162 publish OpenPGP keys. 151 of
+them (93.2%) publish an encryption key that's harvestable today, and none of
+them has a post-quantum one. SSH looks better: 71% of their SSH keys are
+Ed25519, and only 3 people still list an RSA-1024 key.
+([Census, method and limits](evidence/#10-developer-key-census-githubs-1000-most-followed-developers);
+aggregate counts only, no names.)
+
 ## Is my Bitcoin exposed?
 
 A quantum computer that can run Shor's algorithm turns a public key into its
