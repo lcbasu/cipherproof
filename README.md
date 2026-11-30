@@ -51,7 +51,7 @@ and you can check that before running it:
 gh attestation verify cipherproof-v0.2.0-<target>.tar.gz --repo lcbasu/cipherproof
 ```
 
-Or run the whole check, the way the [evidence](evidence/#6-release-v010-verified-tamper-tested-rebuilt)
+Or run the whole check, the way the [evidence](evidence/#6-releases-verified-tamper-tested-rebuilt)
 was produced: `scripts/verify-release.sh v0.2.0 <target>`. Linux binaries are
 reproducible, so `scripts/reproduce.sh v0.2.0 aarch64` rebuilds one with Docker
 and compares bytes with the release.

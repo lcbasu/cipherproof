@@ -1,0 +1,31 @@
+# reproduce v0.2.0 aarch64-unknown-linux-musl
+# date     2026-11-30T06:24:30Z
+# machine  Darwin arm64, docker 29.6.2
+# image    rust@sha256:df4efa4e0cdfb5245fa06e3f431387b2bcc96782ce5681b7fb6b0297d745bc29 (from the tag's release.yml)
+
+$ git clone --branch v0.2.0 https://github.com/lcbasu/cipherproof  # into an empty dir
+  at 371b1f453257f94f056ef1a4b346afd39c51582f
+
+$ docker run --platform linux/arm64 <image> cargo build --release --locked --target aarch64-unknown-linux-musl
+  Unable to find image 'rust@sha256:df4efa4e0cdfb5245fa06e3f431387b2bcc96782ce5681b7fb6b0297d745bc29' locally
+  docker.io/library/rust@sha256:df4efa4e0cdfb5245fa06e3f431387b2bcc96782ce5681b7fb6b0297d745bc29: Pulling from library/rust
+  31eae36fade0: Pulling fs layer
+  738128faa30f: Pulling fs layer
+  c4056ed1acc2: Pulling fs layer
+  738128faa30f: Download complete
+  738128faa30f: Pull complete
+  afbadacb636d: Download complete
+  b66c50f8eb45: Download complete
+  c4056ed1acc2: Download complete
+  c4056ed1acc2: Pull complete
+  31eae36fade0: Download complete
+  31eae36fade0: Pull complete
+  Digest: sha256:df4efa4e0cdfb5245fa06e3f431387b2bcc96782ce5681b7fb6b0297d745bc29
+  Status: Downloaded newer image for rust@sha256:df4efa4e0cdfb5245fa06e3f431387b2bcc96782ce5681b7fb6b0297d745bc29
+
+$ curl the published aarch64-unknown-linux-musl archive and extract it
+
+  published (GitHub Actions)  2433b53796412db8f8bc0ec2f867dc08643897f36355e57d94ea65825919a48f
+  rebuilt here                2433b53796412db8f8bc0ec2f867dc08643897f36355e57d94ea65825919a48f
+
+reproducible: identical bytes
