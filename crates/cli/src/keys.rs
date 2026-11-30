@@ -325,6 +325,45 @@ fn advice(f: &Found) -> &'static str {
     }
 }
 
+fn verdict_label(v: Verdict) -> &'static str {
+    match v {
+        Verdict::Ready => "ready",
+        Verdict::Weak => "weak",
+        Verdict::QuantumVulnerable => "quantum-vulnerable",
+        _ => "unknown",
+    }
+}
+
+/// One tab-separated line per key, for scripts: source, verdict, algorithm,
+/// role (`sign` or `encrypt`), and whether it needs action now (`yes` or
+/// `no`). Problems are lines with verdict `error` and the reason. Tabs and
+/// newlines inside fields become spaces.
+pub(crate) fn print_tsv(out: &mut impl Write, scan: &Scan) -> io::Result<bool> {
+    let clean = |s: &str| s.replace(['\t', '\n', '\r'], " ");
+    let mut act = false;
+    for f in &scan.keys {
+        let a = assess_key(f.key);
+        act |= a.act_now();
+        let role = match f.key.role {
+            Role::Signing => "sign",
+            Role::Encryption => "encrypt",
+        };
+        writeln!(
+            out,
+            "{}\t{}\t{}\t{}\t{}",
+            clean(&f.source),
+            verdict_label(a.verdict),
+            describe(f.key.algorithm),
+            role,
+            if a.act_now() { "yes" } else { "no" }
+        )?;
+    }
+    for p in &scan.problems {
+        writeln!(out, "{}\terror\t{}\t\t", clean(&p.source), clean(&p.why))?;
+    }
+    Ok(act)
+}
+
 /// Prints every key and problem, and returns whether anything needs action
 /// now.
 pub(crate) fn print(out: &mut impl Write, scan: &Scan) -> io::Result<bool> {

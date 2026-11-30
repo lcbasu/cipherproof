@@ -26,7 +26,7 @@ Commands:
   keys [file...]          Are my SSH and OpenPGP public keys still safe?
                           No files: ~/.ssh/*.pub, ~/.ssh/authorized_keys and
                           your own gpg keys (--no-gpg to skip, --gpg-all for
-                          every key in the keyring).
+                          every key in the keyring). --tsv for scripts.
                           Reads public keys only; private keys are refused.
   help                    Show this message
   version                 Print the version
@@ -186,11 +186,13 @@ fn run_btc(out: &mut impl Write, args: Vec<OsString>) -> io::Result<u8> {
 fn run_keys(out: &mut impl Write, args: Vec<OsString>) -> io::Result<u8> {
     let mut use_gpg = None;
     let mut gpg_all = false;
+    let mut tsv = false;
     let mut files = Vec::new();
     for arg in args {
         match arg.to_str() {
             Some("--no-gpg") => use_gpg = Some(false),
             Some("--gpg") => use_gpg = Some(true),
+            Some("--tsv") => tsv = true,
             Some("--gpg-all") => {
                 use_gpg = Some(true);
                 gpg_all = true;
@@ -215,10 +217,17 @@ fn run_keys(out: &mut impl Write, args: Vec<OsString>) -> io::Result<u8> {
         keys::scan_gpg(&mut scan, gpg_all);
     }
     if scan.keys.is_empty() && scan.problems.is_empty() {
-        writeln!(out, "no public keys found")?;
+        // Scripts reading --tsv get no lines, not a sentence.
+        if !tsv {
+            writeln!(out, "no public keys found")?;
+        }
         return Ok(0);
     }
-    let act = keys::print(out, &scan)?;
+    let act = if tsv {
+        keys::print_tsv(out, &scan)?
+    } else {
+        keys::print(out, &scan)?
+    };
     Ok(if !scan.problems.is_empty() {
         EXIT_INCOMPLETE
     } else if act {
