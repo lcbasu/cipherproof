@@ -43,3 +43,17 @@ path = "fuzz_targets/esplora_stats.rs"
 test = false
 doc = false
 bench = false
+
+[[bin]]
+name = "ssh_line"
+path = "fuzz_targets/ssh_line.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "pgp_key"
+path = "fuzz_targets/pgp_key.rs"
+test = false
+doc = false
+bench = false
