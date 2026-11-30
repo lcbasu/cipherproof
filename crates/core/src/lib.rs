@@ -10,8 +10,10 @@
 #[cfg(test)]
 extern crate std;
 
+mod base64;
 pub mod btc;
 pub mod bytes;
+pub mod keys;
 mod sha256;
 pub mod tls;
 
