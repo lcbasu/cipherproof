@@ -29,3 +29,17 @@ path = "fuzz_targets/client_hello.rs"
 test = false
 doc = false
 bench = false
+
+[[bin]]
+name = "btc_address"
+path = "fuzz_targets/btc_address.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "esplora_stats"
+path = "fuzz_targets/esplora_stats.rs"
+test = false
+doc = false
+bench = false
