@@ -73,10 +73,41 @@ that looks like a TLS handshake or alert record, so the CLI never waits on junk.
 on every pull request. The `rss` figure is libFuzzer's own corpus and
 bookkeeping, not the parser.
 
+### 6. Release v0.1.0: verified, tamper-tested, rebuilt
+
+Every v0.1.0 binary was built by the public
+[release workflow](https://github.com/lcbasu/cipherproof/actions/runs/46351031787).
+These three runs check that from the outside.
+
+**Verify a download** the way a stranger would: in an empty directory, with
+`curl`. The keyless Sigstore signature on `SHA256SUMS` checks out, the GitHub
+attestation names the workflow, tag and commit that built the archive, the
+checksum matches, and the binary runs.
+
+![release verification](release-verify-2026-11-30.png)
+
+**Tamper test.** Append one byte to the same download and both checks reject
+it. A verification that can't fail isn't one.
+
+![tampered download rejected](release-tamper-2026-11-30.png)
+
+**Rebuild it yourself.** Clone the tag, build in the same pinned image on this
+Mac, and compare with the binary GitHub Actions published. Same bytes, from a
+different machine, OS and directory.
+
+![independent rebuild](release-reproduce-2026-11-30.png)
+
+`scripts/verify-release.sh v0.1.0 <target>` · `TAMPER=1 scripts/verify-release.sh …` ·
+`scripts/reproduce.sh v0.1.0 aarch64` · logs:
+[verify](release-verify-2026-11-30.txt), [tamper](release-tamper-2026-11-30.txt),
+[reproduce](release-reproduce-2026-11-30.txt)
+
 ## What this does not prove
 
 - **Sites change.** A public site's verdict is true for the date in the
   header. That's why the crosscheck reruns weekly in CI.
+- **Only Linux binaries are reproducible.** macOS and Windows builds are
+  attested and signed, but nobody has rebuilt them independently yet.
 - **Fuzzing finds bugs, it can't prove their absence.** Bounded Kani proofs
   that the parser can't panic are the next step.
 - **Agreement with OpenSSL is not a proof of correctness.** It shows two
