@@ -84,6 +84,14 @@ if [[ $ext == tar.gz && $target == *$(uname -m | sed 's/arm64/aarch64/')* && $ta
     echo "\$ ./cipherproof btc bc1p0xlxvlhemja6c4dqv22uapctqupfhlxm9h8z3k2e72q4k9hcz7vqzk5jj0   # offline"
     "$bin" btc bc1p0xlxvlhemja6c4dqv22uapctqupfhlxm9h8z3k2e72q4k9hcz7vqzk5jj0 | sed 's/^/  /' || true
   fi
+  if "$bin" help | grep -q '^  keys'; then
+    # A throwaway key made just for this check: the public half is read,
+    # the private half must be refused.
+    ssh-keygen -q -t ed25519 -N '' -C verify -f "$dir/throwaway"
+    echo
+    echo "\$ ./cipherproof keys throwaway.pub throwaway   # fresh key; the private half must be refused"
+    "$bin" keys throwaway.pub throwaway | sed 's/^/  /' || true
+  fi
 fi
 echo
 echo "verified"
