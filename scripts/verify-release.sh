@@ -79,6 +79,11 @@ if [[ $ext == tar.gz && $target == *$(uname -m | sed 's/arm64/aarch64/')* && $ta
   echo "\$ ./cipherproof version && ./cipherproof site example.com"
   "$bin" version | sed 's/^/  /'
   "$bin" site example.com | sed 's/^/  /'
+  if "$bin" help | grep -q '^  btc'; then
+    echo
+    echo "\$ ./cipherproof btc bc1p0xlxvlhemja6c4dqv22uapctqupfhlxm9h8z3k2e72q4k9hcz7vqzk5jj0   # offline"
+    "$bin" btc bc1p0xlxvlhemja6c4dqv22uapctqupfhlxm9h8z3k2e72q4k9hcz7vqzk5jj0 | sed 's/^/  /' || true
+  fi
 fi
 echo
 echo "verified"
