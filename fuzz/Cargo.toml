@@ -1,0 +1,31 @@
+[package]
+name = "cipherproof-fuzz"
+version = "0.0.0"
+edition = "2024"
+publish = false
+description = "Fuzz targets for cipherproof-core. Run with cargo +nightly fuzz."
+license = "MIT OR Apache-2.0"
+
+[package.metadata]
+cargo-fuzz = true
+
+[dependencies]
+libfuzzer-sys = "0.4"
+cipherproof-core = { path = "../crates/core" }
+
+# Kept out of the main workspace so its dependencies never reach the tool.
+[workspace]
+
+[[bin]]
+name = "parse_server_response"
+path = "fuzz_targets/parse_server_response.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "client_hello"
+path = "fuzz_targets/client_hello.rs"
+test = false
+doc = false
+bench = false

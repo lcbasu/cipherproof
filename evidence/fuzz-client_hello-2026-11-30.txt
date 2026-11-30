@@ -1,0 +1,16 @@
+# cargo +nightly fuzz run client_hello -- -max_total_time=300 -dict=tls.dict
+# date      2026-11-30T03:07:01Z
+# commit    c1f1299 (fuzz/parser, uncommitted targets)
+# machine   Darwin arm64, cargo 1.102.0-nightly (39eba940b 2026-11-27)
+
+INFO: Seed: 3023113420
+INFO: Loaded 1 modules   (1138 inline 8-bit counters): 1138 [0x100ca9ea0, 0x100caa312), 
+#67	INITED cov: 184 ft: 300 corp: 60/1024b exec/s: 0 rss: 37Mb
+#190723239	DONE   cov: 185 ft: 301 corp: 61/1015b lim: 4096 exec/s: 633632 rss: 466Mb
+Done 190723239 runs in 301 second(s)
+stat::number_of_executed_units: 190723239
+stat::average_exec_per_sec:     633632
+stat::new_units_added:          5
+stat::slowest_unit_time_sec:    0
+stat::peak_rss_mb:              466
+crashes found: 0  (fuzz/artifacts/client_hello is empty)

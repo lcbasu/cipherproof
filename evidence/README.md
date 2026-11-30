@@ -52,12 +52,33 @@ is an error, never a panic".
 
 `cargo test --workspace --locked` · [log](tests-2026-11-30.txt)
 
+### 5. Fuzzing: 500 million hostile inputs, zero crashes
+
+libFuzzer with a TLS dictionary, five minutes per target. The parser target
+also checks two properties on every input: a complete answer doesn't change
+when more bytes arrive, and `Incomplete` is only ever returned for something
+that looks like a TLS handshake or alert record, so the CLI never waits on junk.
+
+| Target | Inputs | Per second | Crashes |
+|---|---|---|---|
+| `parse_server_response` | 309,954,176 | ~1.03 M | 0 |
+| `client_hello` | 190,723,239 | ~0.63 M | 0 |
+
+![parser fuzz run](fuzz-parse_server_response-2026-11-30.png)
+![hello writer fuzz run](fuzz-client_hello-2026-11-30.png)
+
+`cd fuzz && cargo +nightly fuzz run parse_server_response -- -max_total_time=300 -dict=tls.dict`
+· logs: [parser](fuzz-parse_server_response-2026-11-30.txt),
+[hello](fuzz-client_hello-2026-11-30.txt). CI fuzzes each target for 60 s
+on every pull request. The `rss` figure is libFuzzer's own corpus and
+bookkeeping, not the parser.
+
 ## What this does not prove
 
 - **Sites change.** A public site's verdict is true for the date in the
   header. That's why the crosscheck reruns weekly in CI.
-- **Only the parser has edge-case tests so far.** Fuzzing and Kani proofs
-  for it come next, with their own evidence here.
+- **Fuzzing finds bugs, it can't prove their absence.** Bounded Kani proofs
+  that the parser can't panic are the next step.
 - **Agreement with OpenSSL is not a proof of correctness.** It shows two
   independent implementations reach the same answer. The lab is the stronger
   check, because there the right answer is fixed in advance.
