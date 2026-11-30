@@ -71,9 +71,13 @@ fn lookup(
     // `input` passed parse_address, so it is only [0-9A-Za-z]: safe to put in
     // a URL path. It goes to curl as one argv entry, never through a shell.
     let url = format!("{}/address/{}", base.trim_end_matches('/'), input);
+    // https only, unless the user explicitly pointed at a plain-http node of
+    // their own. Redirects can never downgrade to http.
+    let proto = if base.starts_with("http://") { "=http" } else { "=https" };
     let out = Command::new("curl")
         .args(["--silent", "--show-error", "--fail", "--location"])
-        .args(["--proto", "=https,http", "--max-filesize", "65536"])
+        .args(["--proto", proto, "--proto-redir", "=https"])
+        .args(["--max-filesize", "65536"])
         .args(["--max-time", &timeout.as_secs().to_string()])
         .args(["-H", "Accept: application/json", "--"])
         .arg(&url)
