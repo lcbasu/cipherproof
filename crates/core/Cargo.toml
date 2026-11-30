@@ -1,0 +1,17 @@
+[package]
+name = "cipherproof-core"
+description = "Parsers and verdicts behind cipherproof. no_std, no allocation, no unsafe."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+homepage.workspace = true
+keywords.workspace = true
+categories = ["cryptography", "no-std", "embedded", "parser-implementations"]
+
+[lints]
+workspace = true
+
+[dependencies]
