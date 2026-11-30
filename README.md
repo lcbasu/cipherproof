@@ -9,10 +9,24 @@ never rotated.
 
 | Command | Answers | Status |
 |---|---|---|
-| `cipherproof site example.com` | Is this site safe from "harvest now, decrypt later"? | building |
+| `cipherproof site example.com` | Is this site safe from "harvest now, decrypt later"? | works |
 | `cipherproof btc <address>` | Is this Bitcoin address's public key exposed? | planned |
 | `cipherproof keys` | Are my SSH and PGP keys still safe? | planned |
 | `cipherproof scan .` | Which cryptography does my code use, and what needs to change? | planned |
+
+## Try it
+
+```console
+$ cipherproof site cloudflare.com github.com irs.gov
+cloudflare.com:443               ready               X25519MLKEM768
+github.com:443                   quantum-vulnerable  x25519
+irs.gov:443                      quantum-vulnerable  TLS 1.2 only
+```
+
+`site` needs no cryptography library. It offers key-exchange groups without
+sending any key shares, so a TLS 1.3 server has to reply with a
+HelloRetryRequest naming the group it wants. That one message shows whether
+the server would protect today's traffic against a future quantum computer.
 
 ## Principles
 
