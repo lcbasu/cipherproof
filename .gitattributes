@@ -1,0 +1,2 @@
+# Key fixtures are byte-exact test data: never convert line endings.
+crates/core/src/keys/testdata/** -text

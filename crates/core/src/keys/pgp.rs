@@ -387,12 +387,20 @@ mod tests {
     fn crc24_detects_corruption() {
         let good = include_str!("testdata/gnupg25-rsa1024.asc");
         // Flip one base64 character in the body.
-        let i = good.find("\n\n").unwrap() + 10;
+        let i = good.find("\n\n").or_else(|| good.find("\r\n\r\n")).unwrap() + 10;
         let mut bad = good.as_bytes().to_vec();
         bad[i] = if bad[i] == b'A' { b'B' } else { b'A' };
         let mut buf = [0u8; 4096];
         assert_eq!(dearmor(&bad, &mut buf), Err(KeyError::Malformed));
         assert_eq!(crc24(b""), 0x00b7_04ce);
+    }
+
+    #[test]
+    fn crlf_armor_parses_the_same() {
+        // Windows tools and mail clients often turn armor into CRLF.
+        let lf = include_str!("testdata/gnupg25-rsa3072.asc");
+        let crlf = lf.replace("\r\n", "\n").replace('\n', "\r\n");
+        assert_eq!(keys(&crlf), keys(lf));
     }
 
     #[test]
