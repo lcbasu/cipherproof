@@ -1,0 +1,16 @@
+# reproduce v0.1.0 aarch64-unknown-linux-musl
+# date     2026-11-30T04:09:44Z
+# machine  Darwin arm64, docker 29.6.2
+# image    rust@sha256:df4efa4e0cdfb5245fa06e3f431387b2bcc96782ce5681b7fb6b0297d745bc29
+
+$ git clone --branch v0.1.0 https://github.com/lcbasu/cipherproof  # into an empty dir
+  at 67039957b53f81c67bf5421b2ea7b30309ba199f
+
+$ docker run --platform linux/arm64 <image> cargo build --release --locked --target aarch64-unknown-linux-musl
+
+$ curl the published aarch64-unknown-linux-musl archive and extract it
+
+  published (GitHub Actions)  853c10f02c82aa91094cf97056ec92252d628b41bd908a0cd9832438d1690c3f
+  rebuilt here                853c10f02c82aa91094cf97056ec92252d628b41bd908a0cd9832438d1690c3f
+
+reproducible: identical bytes
