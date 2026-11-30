@@ -3,7 +3,7 @@
 use std::collections::hash_map::RandomState;
 use std::hash::{BuildHasher, Hasher};
 use std::io::{self, Read, Write};
-use std::net::{TcpStream, ToSocketAddrs};
+use std::net::{SocketAddr, TcpStream, ToSocketAddrs};
 use std::time::{Duration, SystemTime};
 
 use cipherproof_core::Verdict;
@@ -126,32 +126,29 @@ fn nonce() -> [u8; 32] {
     out
 }
 
+/// Connects to the first reachable address and returns which one it was.
+fn connect(addrs: &[SocketAddr], timeout: Duration) -> Result<(TcpStream, SocketAddr), CheckError> {
+    let mut last_err = None;
+    for &addr in addrs {
+        match TcpStream::connect_timeout(&addr, timeout) {
+            Ok(s) => return Ok((s, addr)),
+            Err(e) => last_err = Some(e),
+        }
+    }
+    Err(last_err.map_or(
+        CheckError::Protocol("host has no addresses"),
+        CheckError::Io,
+    ))
+}
+
+/// Sends one probe over a fresh connection and reads the server's answer.
 fn probe(
+    mut stream: TcpStream,
     host: &str,
-    port: u16,
     groups: &[NamedGroup],
     allow_tls12: bool,
     timeout: Duration,
 ) -> Result<ServerResponse, CheckError> {
-    let addrs = (host, port)
-        .to_socket_addrs()
-        .map_err(|_| CheckError::Resolve(host.to_owned()))?;
-    let mut last_err = None;
-    let mut stream = None;
-    for addr in addrs {
-        match TcpStream::connect_timeout(&addr, timeout) {
-            Ok(s) => {
-                stream = Some(s);
-                break;
-            }
-            Err(e) => last_err = Some(e),
-        }
-    }
-    let mut stream = match (stream, last_err) {
-        (Some(s), _) => s,
-        (None, Some(e)) => return Err(e.into()),
-        (None, None) => return Err(CheckError::Resolve(host.to_owned())),
-    };
     stream.set_read_timeout(Some(timeout))?;
     stream.set_write_timeout(Some(timeout))?;
 
@@ -207,11 +204,30 @@ fn finding(resp: ServerResponse) -> Finding {
 /// Checks one `host[:port]`.
 pub(crate) fn check(target: &str, timeout: Duration) -> Result<Report, CheckError> {
     let (host, port) = split_target(target)?;
-    let mut first = finding(probe(host, port, &NamedGroup::PROBE_ORDER, false, timeout)?);
+    let addrs: Vec<SocketAddr> = (host, port)
+        .to_socket_addrs()
+        .map_err(|_| CheckError::Resolve(host.to_owned()))?
+        .collect();
+
+    // Resolve once and send every probe to the same address, so a CDN with
+    // differently configured edges can't give mixed answers.
+    let (stream, addr) = connect(&addrs, timeout)?;
+    let again = |groups: &[NamedGroup], tls12: bool| {
+        let stream = TcpStream::connect_timeout(&addr, timeout)?;
+        probe(stream, host, groups, tls12, timeout).map(finding)
+    };
+
+    let mut first = finding(probe(
+        stream,
+        host,
+        &NamedGroup::PROBE_ORDER,
+        false,
+        timeout,
+    )?);
 
     // A refusal may mean the server only speaks TLS 1.2: ask again allowing it.
     if first == Finding::NoCommonGroup {
-        if let Ok(f) = probe(host, port, &NamedGroup::PROBE_ORDER, true, timeout).map(finding) {
+        if let Ok(f) = again(&NamedGroup::PROBE_ORDER, true) {
             first = f;
         }
     }
@@ -226,9 +242,7 @@ pub(crate) fn check(target: &str, timeout: Duration) -> Result<Report, CheckErro
                 .copied()
                 .filter(|g| g.verdict() == Verdict::Ready)
                 .collect();
-            if let Ok(Finding::Prefers(second)) =
-                probe(host, port, &pq, false, timeout).map(finding)
-            {
+            if let Ok(Finding::Prefers(second)) = again(&pq, false) {
                 if second.verdict() == Verdict::Ready {
                     pq_fallback = Some(second);
                 }
