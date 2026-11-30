@@ -1,0 +1,36 @@
+# verify v0.3.0 aarch64-apple-darwin
+# date     2026-11-30T08:07:20Z
+# machine  Darwin arm64
+# workdir  $(mktemp -d) (empty)
+
+$ curl -sSfLO https://github.com/lcbasu/cipherproof/releases/download/v0.3.0/{cipherproof-v0.3.0-aarch64-apple-darwin.tar.gz,SHA256SUMS,SHA256SUMS.sigstore.json}
+        687  SHA256SUMS
+      10135  SHA256SUMS.sigstore.json
+     212833  cipherproof-v0.3.0-aarch64-apple-darwin.tar.gz
+
+$ cosign verify-blob SHA256SUMS --bundle SHA256SUMS.sigstore.json ...
+  Verified OK
+
+$ gh attestation verify cipherproof-v0.3.0-aarch64-apple-darwin.tar.gz --repo lcbasu/cipherproof
+  verified, built by:
+    workflow  https://github.com/lcbasu/cipherproof/.github/workflows/release.yml@refs/tags/v0.3.0
+    commit    dd555edeba4478298ceae2864ae2f836b64e5fbf
+    runner    github-hosted
+
+$ sha256 check against the signed SHA256SUMS
+  signed  9766fca8fa59484ca9ba2120e697aa20146599363a12fc2de4155ccf8bcc6c0b
+  actual  9766fca8fa59484ca9ba2120e697aa20146599363a12fc2de4155ccf8bcc6c0b
+  match
+
+$ ./cipherproof version && ./cipherproof site example.com
+  cipherproof 0.3.0
+  example.com:443                  ready               X25519MLKEM768
+
+$ ./cipherproof btc bc1p0xlxvlhemja6c4dqv22uapctqupfhlxm9h8z3k2e72q4k9hcz7vqzk5jj0   # offline
+  bc1p0xlxvlhemja6c4dqv22uapctqupfhlxm9h8z3k2e72q4k9hcz7vqzk5jj0 quantum-vulnerable  Taproot: the output is a public key
+
+$ ./cipherproof keys throwaway.pub throwaway   # fresh key; the private half must be refused
+  throwaway.pub:1  quantum-vulnerable  Ed25519                sign     fine until a quantum computer exists; OpenSSH has no post-quantum keys yet
+  throwaway        error               refused: this is a private key; cipherproof only reads public keys
+
+verified
