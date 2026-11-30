@@ -9,19 +9,21 @@ tag=$1
 arch=$2
 target="$arch-unknown-linux-musl"
 repo=lcbasu/cipherproof
-# Must match IMAGE in .github/workflows/release.yml.
-image=rust@sha256:df4efa4e0cdfb5245fa06e3f431387b2bcc96782ce5681b7fb6b0297d745bc29
 platform=linux/amd64; [[ $arch == aarch64 ]] && platform=linux/arm64
 dir=$(mktemp -d)
 
 sha256() { if command -v sha256sum >/dev/null; then sha256sum "$@"; else shasum -a 256 "$@"; fi; }
 
-printf '# reproduce %s %s\n# date     %s\n# machine  %s, docker %s\n# image    %s\n\n' \
+git -c advice.detachedHead=false clone -q --depth 1 --branch "$tag" "https://github.com/$repo" "$dir/src" 2>/dev/null
+# The image that built this tag, read from the tag's own release workflow.
+image=$(sed -n 's/^  IMAGE: *//p' "$dir/src/.github/workflows/release.yml")
+[[ $image == rust@sha256:* ]] || { echo "no pinned IMAGE in release.yml" >&2; exit 2; }
+
+printf '# reproduce %s %s\n# date     %s\n# machine  %s, docker %s\n# image    %s (from the tag'"'"'s release.yml)\n\n' \
   "$tag" "$target" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$(uname -sm)" \
   "$(docker version --format '{{.Server.Version}}')" "$image"
 
 echo "\$ git clone --branch $tag https://github.com/$repo  # into an empty dir"
-git -c advice.detachedHead=false clone -q --depth 1 --branch "$tag" "https://github.com/$repo" "$dir/src" 2>/dev/null
 echo "  at $(git -C "$dir/src" rev-parse HEAD)"
 
 echo
