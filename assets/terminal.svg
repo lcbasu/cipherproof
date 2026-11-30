@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="252" viewBox="0 0 860 252" role="img" aria-labelledby="t d">
+  <title id="t">cipherproof site, run against four hosts</title>
+  <desc id="d">Terminal output: cloudflare.com, google.com and example.com are ready with X25519MLKEM768; github.com is quantum-vulnerable with x25519.</desc>
+  <style>
+    text { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace; font-size: 15px; }
+    .p { fill: #8b949e; } .c { fill: #e6edf3; } .h { fill: #c9d1d9; }
+    .ok { fill: #3fb950; } .warn { fill: #d29922; } .g { fill: #79c0ff; } .dim { fill: #6e7681; }
+  </style>
+  <rect width="860" height="252" rx="10" fill="#0d1117"/>
+  <rect width="860" height="36" rx="10" fill="#161b22"/>
+  <rect y="26" width="860" height="10" fill="#161b22"/>
+  <circle cx="22" cy="18" r="6" fill="#ff5f57"/><circle cx="42" cy="18" r="6" fill="#febc2e"/><circle cx="62" cy="18" r="6" fill="#28c840"/>
+  <text x="430" y="23" text-anchor="middle" class="dim" style="font-size:13px">~/src</text>
+
+  <text x="24" y="72"><tspan class="p">$ </tspan><tspan class="c">cipherproof site cloudflare.com google.com example.com github.com</tspan></text>
+  <text x="24" y="106"><tspan class="h">cloudflare.com:443</tspan><tspan x="304" class="ok">ready</tspan><tspan x="494" class="g">X25519MLKEM768</tspan></text>
+  <text x="24" y="132"><tspan class="h">google.com:443</tspan><tspan x="304" class="ok">ready</tspan><tspan x="494" class="g">X25519MLKEM768</tspan></text>
+  <text x="24" y="158"><tspan class="h">example.com:443</tspan><tspan x="304" class="ok">ready</tspan><tspan x="494" class="g">X25519MLKEM768</tspan></text>
+  <text x="24" y="184"><tspan class="h">github.com:443</tspan><tspan x="304" class="warn">quantum-vulnerable</tspan><tspan x="494" class="dim">x25519</tspan></text>
+  <text x="24" y="222"><tspan class="p">$ </tspan><tspan class="c">echo $?</tspan><tspan x="160" class="dim">1   # something needs action; fails your CI on purpose</tspan></text>
+</svg>
