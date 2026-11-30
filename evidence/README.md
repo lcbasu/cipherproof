@@ -116,6 +116,22 @@ Logs: [verify](release-v0.2.0-verify-2026-11-30.txt),
 [tamper](release-v0.2.0-tamper-2026-11-30.txt),
 [reproduce](release-v0.2.0-reproduce-2026-11-30.txt)
 
+**v0.3.0, same checks, now including `keys`.**
+([release run](https://github.com/lcbasu/cipherproof/actions/runs/46378733760),
+CI reproduced `8be515e0…`.) The downloaded binary verifies (attested commit
+`dd555ed`, the tag's commit), runs `site`, `btc` and `keys` (reading a fresh
+throwaway public key and refusing its private half), the tampered copy is
+rejected, and the Linux ARM64 binary rebuilt on this Mac matches the
+published one byte for byte (`687706b3…`).
+
+![v0.3.0 verification](release-v0.3.0-verify-2026-11-30.png)
+![v0.3.0 tamper test](release-v0.3.0-tamper-2026-11-30.png)
+![v0.3.0 independent rebuild](release-v0.3.0-reproduce-2026-11-30.png)
+
+Logs: [verify](release-v0.3.0-verify-2026-11-30.txt),
+[tamper](release-v0.3.0-tamper-2026-11-30.txt),
+[reproduce](release-v0.3.0-reproduce-2026-11-30.txt)
+
 ### 7. Kani: bounded proofs that the parser can't panic
 
 Fuzzing samples inputs; [Kani](https://github.com/model-checking/kani) checks
