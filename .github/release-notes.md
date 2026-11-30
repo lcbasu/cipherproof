@@ -1,4 +1,9 @@
-First release: `cipherproof site`, the post-quantum TLS check.
+Two checks, one small binary:
+
+- `cipherproof site <host>`: does the server negotiate post-quantum key exchange?
+- `cipherproof btc <address>`: is this Bitcoin address's public key exposed? It takes an address only, never a key or seed.
+
+What backs that up is in [evidence/](https://github.com/lcbasu/cipherproof/tree/{{TAG}}/evidence): local lab servers, OpenSSL and explorer crosschecks, fuzzing, and bounded Kani proofs for the TLS parser.
 
 Every binary below was built by this repository's public
 [release workflow](https://github.com/lcbasu/cipherproof/actions/workflows/release.yml),
