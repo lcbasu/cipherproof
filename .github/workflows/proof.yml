@@ -1,0 +1,61 @@
+name: proof
+
+# Evidence anyone can inspect: every run's output lands in the job summary.
+#   lab         local OpenSSL servers with known configs, on every PR
+#   crosscheck  real public sites vs OpenSSL, weekly and on demand
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "17 6 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# bash here means -eo pipefail, so a failing run isn't hidden by `tee`.
+defaults:
+  run:
+    shell: bash
+
+env:
+  # rust:1.97.1-alpine3.22, which ships OpenSSL 3.5 with ML-KEM.
+  IMAGE: rust@sha256:df4efa4e0cdfb5245fa06e3f431387b2bcc96782ce5681b7fb6b0297d745bc29
+
+jobs:
+  lab:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Run lab in Alpine with OpenSSL 3.5
+        run: |
+          docker run --rm -v "$PWD":/w -w /w -e CARGO_TARGET_DIR=/tmp/t "$IMAGE" sh -c '
+            apk add -q bash perl openssl git >/dev/null &&
+            git config --global --add safe.directory /w &&
+            cargo build -q --release --locked &&
+            CIPHERPROOF=/tmp/t/release/cipherproof scripts/lab.sh' | tee lab.txt
+      - name: Publish result
+        if: always()
+        run: { echo '```'; cat lab.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+
+  crosscheck:
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Cross-check public sites against OpenSSL
+        run: |
+          docker run --rm -v "$PWD":/w -w /w -e CARGO_TARGET_DIR=/tmp/t "$IMAGE" sh -c '
+            apk add -q bash perl openssl git >/dev/null &&
+            git config --global --add safe.directory /w &&
+            cargo build -q --release --locked &&
+            CIPHERPROOF=/tmp/t/release/cipherproof scripts/crosscheck.sh' | tee crosscheck.txt
+      - name: Publish result
+        if: always()
+        run: { echo '```'; cat crosscheck.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
