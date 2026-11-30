@@ -207,8 +207,50 @@ fuzzed:
 `scripts/keys-crosscheck.sh` · logs: [crosscheck](keys-crosscheck-2026-11-30.txt),
 [SSH fuzz](fuzz-ssh_line-2026-11-30.txt), [OpenPGP fuzz](fuzz-pgp_key-2026-11-30.txt)
 
+### 10. Developer key census: GitHub's 1,000 most-followed developers
+
+What `cipherproof keys` finds on the public SSH and OpenPGP keys of the top
+1,000 GitHub users by followers, published as **aggregate counts only**. The
+script never writes down a login, a key or any one person's result: keys are
+fetched into a numbered temp directory that is deleted at the end, and only
+totals come out.
+
+| | Users | Share |
+|---|---|---|
+| Publish at least one SSH key | 607 of 1,000 | 60.7% |
+| …with a weak SSH key (RSA-1024) | 3 of 607 | 0.5% |
+| Publish at least one OpenPGP key | 162 of 1,000 | 16.2% |
+| …with a **harvestable** encryption key | 151 of 162 | **93.2%** |
+| …with a post-quantum encryption key | 0 of 162 | **0%** |
+| …with a weak OpenPGP key (DSA of any size, or RSA/ElGamal under 2048) | 6 of 162 | 3.7% |
+
+SSH keys are mostly modern: 71.0% Ed25519, 25.8% RSA-2048 to 4096, 14
+FIDO security keys, and 3 RSA-1024 keys. OpenPGP is where the exposure is: every published
+encryption key is RSA, ElGamal or Curve25519, and none is ML-KEM.
+
+![key census](key-census-2026-11-30.png)
+
+`scripts/key-census.sh` · [log](key-census-2026-11-30.txt). 0 fetch failures,
+0 parse errors; 61 users had a key GitHub itself reports it can't export,
+counted separately and not rated.
+
+What it means, and what it doesn't:
+
+- **The sample is the most-followed accounts, not all developers.** It says
+  what the most visible developers publish, not the whole population.
+- **"Harvestable" is about exposure, not use.** Mail or files encrypted to
+  these keys can be recorded now and read later. Whether anyone actually
+  encrypts to them isn't something public keys can show.
+- **Keys on GitHub can be stale.** A weak key listed there may no longer be
+  in use, but it's still published and accepted for that account.
+- **Signing keys aren't counted as at risk today.** Classical SSH and
+  OpenPGP signing keys are quantum-vulnerable, but nothing recorded today
+  can be forged retroactively, so they're reported, not alarmed on.
+
 ## What this does not prove
 
+- **The census is a snapshot of one group.** See section 10 for its
+  sample and limits.
 - **One address at a time.** `btc` sees an address's own history; a key
   made public some other way (an old pay-to-public-key output, reuse across
   address types) isn't detected. The genesis address shows this: its key is

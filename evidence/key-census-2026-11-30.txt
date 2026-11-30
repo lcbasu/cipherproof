@@ -1,0 +1,48 @@
+# cipherproof developer key census (aggregate only)
+# date      2026-11-30T08:23:59Z
+# cipherproof 0.3.0 (cf5f07e)
+# sample    top 1000 GitHub users by followers (search: "type:user followers:>1000")
+# source    public https://github.com/<user>.keys and .gpg; no names kept
+
+Users sampled                                    1000
+Fetches that failed (excluded)                      0
+
+SSH
+  users with at least one SSH key                 607   60.7% of sample
+  keys                                           1530
+  users with a WEAK key (DSA, RSA < 2048)           3    0.5% of those users
+  weak keys                                         3    0.2% of keys
+  by algorithm:
+    ECDSA P-256                                    32    2.1%
+    ECDSA P-521                                     1    0.1%
+    Ed25519                                      1086   71.0%
+    FIDO Ed25519                                    9    0.6%
+    FIDO P-256                                      5    0.3%
+    RSA-1024                                        3    0.2%
+    RSA-2048                                      122    8.0%
+    RSA-3072                                      169   11.0%
+    RSA-4096                                      103    6.7%
+  lines that did not parse                          0
+
+OpenPGP
+  users with at least one OpenPGP key             162   16.2% of sample
+  keys and subkeys                                653
+  users with a WEAK key                             6    3.7% of those users
+  users with an encryption key                    151   93.2% of those users
+  users with a HARVESTABLE encryption key         151   93.2% of those users
+  users with a post-quantum encryption key          0    0.0% of those users
+  by algorithm:
+    DSA-1024                                        3    0.5%
+    DSA-2048                                        2    0.3%
+    DSA-3072                                        1    0.2%
+    ECDH Curve25519                                61    9.3%
+    Ed25519                                        83   12.7%
+    ElGamal-1024                                    1    0.2%
+    ElGamal-2048                                    4    0.6%
+    ElGamal-3072                                    1    0.2%
+    RSA-1024                                        2    0.3%
+    RSA-2048                                      100   15.3%
+    RSA-3072                                       46    7.0%
+    RSA-4096                                      349   53.4%
+  keys that did not parse                           0
+  users whose keys GitHub can't export             61
