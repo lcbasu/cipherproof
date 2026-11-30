@@ -1,5 +1,5 @@
 # verify v0.1.0 aarch64-apple-darwin
-# date     2026-11-30T04:09:38Z
+# date     2026-11-30T04:11:08Z
 # machine  Darwin arm64
 # workdir  $(mktemp -d) (empty)
 
