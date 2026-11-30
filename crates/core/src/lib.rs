@@ -10,7 +10,9 @@
 #[cfg(test)]
 extern crate std;
 
+pub mod btc;
 pub mod bytes;
+mod sha256;
 pub mod tls;
 
 /// How ready one thing (a key, a site, a dependency) is for a cryptographic
