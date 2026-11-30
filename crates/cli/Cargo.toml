@@ -20,4 +20,4 @@ name = "cipherproof"
 path = "src/main.rs"
 
 [dependencies]
-cipherproof-core = { path = "../core", version = "0.0.0" }
+cipherproof-core = { path = "../core", version = "0.1.0" }
