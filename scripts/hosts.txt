@@ -1,0 +1,26 @@
+# Public hosts used by scripts/crosscheck.sh. One per line, host[:port].
+cloudflare.com
+google.com
+youtube.com
+facebook.com
+github.com
+gitlab.com
+amazon.com
+apple.com
+microsoft.com
+wikipedia.org
+openai.com
+anthropic.com
+example.com
+mozilla.org
+rust-lang.org
+crates.io
+npmjs.com
+pypi.org
+stackoverflow.com
+reddit.com
+netflix.com
+letsencrypt.org
+signal.org
+bankofamerica.com
+irs.gov
