@@ -105,7 +105,8 @@ $ cipherproof btc --online 34xp4vRoCGJym3xR7yCVPFHoCNxv4Twseo
 - **Offline by default.** The address type alone settles Taproot. `--online`
   looks up the history through your system's `curl` (mempool.space by default,
   or your own node with `--esplora <url>`), and says so on stderr, because that
-  server learns which addresses you asked about.
+  server learns which addresses you asked about. The explorer is also trusted
+  for the history it reports; run your own node to remove that trust.
 - **It sees one address's history.** A key can also be public for other
   reasons (an old pay-to-public-key output, the same key in another address
   type), so "ready" means *this address* hasn't revealed it.
@@ -122,6 +123,9 @@ The exit status is the contract:
 | `1` | At least one host needs action |
 | `2` | You called it wrong (usage) |
 | `3` | A check couldn't finish (DNS, timeout, not TLS) |
+
+`btc` treats `unknown` as needing action too, so an offline run over
+P2PKH or SegWit addresses exits `1` until you add `--online`.
 
 ```yaml
 # .github/workflows/pq.yml
