@@ -41,7 +41,22 @@ The fix already exists. Browsers and the big CDNs negotiate
 servers still don't. `cipherproof` tells you which side of that line you're on,
 in one or two network round trips, without a single crypto library.
 
-## Quick start
+## Install
+
+Grab a signed binary from [Releases](https://github.com/lcbasu/cipherproof/releases)
+(Linux, macOS, Windows; x86_64 and ARM64). Every one is built in public CI,
+and you can check that before running it:
+
+```sh
+gh attestation verify cipherproof-v0.1.0-<target>.tar.gz --repo lcbasu/cipherproof
+```
+
+The release notes show the full check: build provenance, the signed checksum
+file, and the checksum itself. Linux binaries are reproducible, so you can also
+rebuild one yourself and compare bytes.
+
+## Build from source
+
 
 ```sh
 git clone https://github.com/lcbasu/cipherproof && cd cipherproof
