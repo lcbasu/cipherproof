@@ -1,0 +1,13 @@
+# cipherproof lab
+# cipherproof 0.0.0 (c1f1299)
+# openssl   OpenSSL 4.1.0 23 Oct 2026 (Library: OpenSSL 4.1.0 23 Oct 2026)
+# machine   Darwin arm64
+
+SERVER               OPENSSL s_server FLAGS                               VERDICT              PASS
+hybrid-only          -tls1_3 -groups X25519MLKEM768                       ready                yes
+pq-preferred         -tls1_3 -serverpref -groups X25519MLKEM768:X25519    ready                yes
+classical-only       -tls1_3 -groups X25519:P-256                         quantum-vulnerable   yes
+classical-preferred  -tls1_3 -serverpref -groups X25519:X25519MLKEM768    quantum-vulnerable   yes
+tls12-only           -tls1_2                                              quantum-vulnerable   yes
+
+5 of 5 pass

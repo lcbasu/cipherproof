@@ -1,0 +1,39 @@
+# cargo test --workspace --locked
+# date      2026-11-30T02:57:39Z
+# commit    c1f1299
+# machine   Darwin arm64
+
+running 2 tests
+test site::tests::classical_preference_with_pq_fallback_still_needs_action ... ok
+test site::tests::targets_split_into_host_and_port ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 19 tests
+test bytes::tests::nested_lengths_round_trip ... ok
+test bytes::tests::length_that_does_not_fit_its_prefix_is_an_error ... ok
+test bytes::tests::reader_reports_truncation ... ok
+test bytes::tests::writer_refuses_to_overflow ... ok
+test tests::labels_are_unique ... ok
+test tls::group::tests::every_probed_group_has_a_name ... ok
+test tls::group::tests::probe_order_puts_post_quantum_first ... ok
+test tls::hello::tests::no_sni_when_name_is_empty ... ok
+test tls::hello::tests::largest_hello_fits_the_advertised_bound ... ok
+test tls::hello::tests::rejects_empty_groups_and_tiny_buffers ... ok
+test tls::hello::tests::tls12_fallback_adds_version_suites_and_extensions ... ok
+test tls::hello::tests::well_formed_with_sni_groups_and_empty_key_share ... ok
+test tls::response::tests::every_prefix_is_incomplete_not_a_panic ... ok
+test tls::response::tests::hello_retry_request_names_the_group ... ok
+test tls::response::tests::oversized_record_length_is_malformed ... ok
+test tls::response::tests::retry_without_key_share_is_malformed ... ok
+test tls::response::tests::non_tls_bytes_are_malformed ... ok
+test tls::response::tests::tls12_server_hello_has_no_group ... ok
+test tls::response::tests::tls13_server_hello_reports_version_and_group ... ok
+test result: ok. 19 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 6 tests
+test crates/core/src/tls/response.rs - tls::response::parse_server_response (line 78) ... ok
+test crates/core/src/tls/hello.rs - tls::hello::ClientHello<'_>::write (line 81) ... ok
+test crates/core/src/tls/group.rs - tls::group::NamedGroup::verdict (line 84) ... ok
+test crates/core/src/tls/group.rs - tls::group::NamedGroup::name (line 52) ... ok
+test crates/core/src/lib.rs - Verdict::needs_action (line 50) ... ok
+test crates/core/src/lib.rs - Verdict::label (line 34) ... ok
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+all doctests ran in 0.56s; merged doctests compilation took 0.15s

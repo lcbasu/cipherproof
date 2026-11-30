@@ -39,7 +39,7 @@ day **your** servers started offering a post-quantum key exchange.
 The fix already exists. Browsers and the big CDNs negotiate
 `X25519MLKEM768` (classic X25519 plus ML-KEM, FIPS 203) by default. Plenty of
 servers still don't. `cipherproof` tells you which side of that line you're on,
-in about 30 milliseconds, without a single crypto library.
+in one or two network round trips, without a single crypto library.
 
 ## Quick start
 
@@ -148,6 +148,26 @@ I checked every verdict against OpenSSL 4.1 (`s_client -groups …`, with and
 without classical fallbacks) on a dozen well-known sites before trusting it.
 They all agreed. The one that didn't agree at first was a TLS 1.2-only
 government site, which is why probe 3 exists.
+
+## Proof, not claims
+
+Every number in this README comes from a run you can repeat. The
+[evidence](evidence/) folder has screenshots and raw logs: 5 of 5 lab servers
+with known answers, 25 of 25 public sites agreeing with OpenSSL, the test
+suite, and the size and memory footprint.
+
+![lab: five local OpenSSL servers, five correct verdicts](evidence/lab-2026-11-30.png)
+
+```sh
+scripts/lab.sh          # local servers with known answers, no internet
+scripts/crosscheck.sh   # public sites vs OpenSSL >= 3.5
+scripts/footprint.sh    # size, memory, dependencies, bare-metal builds
+```
+
+The lab runs in CI on every pull request, and the public-site crosscheck
+reruns every Monday. Both post their output in the
+[proof workflow's](https://github.com/lcbasu/cipherproof/actions/workflows/proof.yml)
+job summary.
 
 ## Built like it handles hostile input, because it does
 
