@@ -1,0 +1,31 @@
+# cipherproof keys crosscheck
+# date      2026-11-30T07:06:42Z
+# cipherproof 0.2.0 (3e40881)
+# machine   Darwin arm64
+# tools     OpenSSH_10.3p1, LibreSSL 3.3.6; gpg (GnuPG) 2.5.18
+
+KEY                        TOOL SAYS                CIPHERPROOF SAYS         AGREE
+ssh rsa 1024               RSA-1024                 RSA-1024                 yes
+ssh rsa 1024 (private)     refused                  refused                  yes
+ssh rsa 2048               RSA-2048                 RSA-2048                 yes
+ssh rsa 2048 (private)     refused                  refused                  yes
+ssh rsa 3072               RSA-3072                 RSA-3072                 yes
+ssh rsa 3072 (private)     refused                  refused                  yes
+ssh rsa 4096               RSA-4096                 RSA-4096                 yes
+ssh rsa 4096 (private)     refused                  refused                  yes
+ssh ecdsa 256              ECDSA P-256              ECDSA P-256              yes
+ssh ecdsa 256 (private)    refused                  refused                  yes
+ssh ecdsa 384              ECDSA P-384              ECDSA P-384              yes
+ssh ecdsa 384 (private)    refused                  refused                  yes
+ssh ecdsa 521              ECDSA P-521              ECDSA P-521              yes
+ssh ecdsa 521 (private)    refused                  refused                  yes
+ssh ed25519                Ed25519                  Ed25519                  yes
+ssh ed25519 (private)      refused                  refused                  yes
+gpg pub algo 1             RSA-1024                 RSA-1024                 yes
+gpg pub algo 1             RSA-3072                 RSA-3072                 yes
+gpg pub algo 17            DSA-2048                 DSA-2048                 yes
+gpg pub algo 22            Ed25519                  Ed25519                  yes
+gpg sub algo 18            ECDH Curve25519          ECDH Curve25519          yes
+gpg sub algo 8             ML-KEM hybrid (GnuPG)    ML-KEM hybrid (GnuPG)    yes
+
+22 of 22 agree

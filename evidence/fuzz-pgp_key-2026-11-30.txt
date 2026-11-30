@@ -1,0 +1,13 @@
+# cargo +nightly-2026-11-30 fuzz run pgp_key -- -max_total_time=300
+# date      2026-11-30T07:00:54Z
+# commit    0fb9823 (keys/check)
+# machine   Darwin arm64, rustc 1.102.0-nightly (2be539647 2026-11-29)
+
+INFO: Seed: 4171562869
+#570	INITED cov: 359 ft: 1264 corp: 410/108Kb exec/s: 0 rss: 45Mb
+#23112317	DONE   cov: 370 ft: 1381 corp: 464/121Kb lim: 6482 exec/s: 76785 rss: 782Mb
+Done 23112317 runs in 301 second(s)
+stat::number_of_executed_units: 23112317
+stat::average_exec_per_sec:     76785
+stat::new_units_added:          2004
+crashes found: 0  (fuzz/artifacts/pgp_key has 0 files)
