@@ -7,6 +7,10 @@
 #![no_std]
 #![forbid(unsafe_code)]
 
+#[cfg(test)]
+extern crate std;
+
+pub mod bytes;
 pub mod tls;
 
 /// How ready one thing (a key, a site, a dependency) is for a cryptographic
