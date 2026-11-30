@@ -6,13 +6,15 @@
 //! The proofs hold only within those bounds.
 
 use crate::bytes::{Error, Reader, Writer};
-use crate::tls::{ClientHello, MAX_CLIENT_HELLO_LEN, NamedGroup, parse_server_response};
+use crate::tls::{
+    ClientHello, MAX_CLIENT_HELLO_LEN, NamedGroup, ParseError, parse_server_response,
+};
 
 /// Longest server response `parse_server_response` is checked against.
 const RESPONSE_MAX: usize = 128;
 
 /// `parse_server_response` never panics on any input up to `RESPONSE_MAX`
-/// bytes. 128 bytes covers the record header, a `ServerHello` with its
+/// bytes, and only reports `Incomplete` for a handshake or alert record. 128 bytes covers the record header, a `ServerHello` with its
 /// 32-byte random and session id, and up to 19 extensions.
 /// The unwind bound covers the 32-byte random comparison.
 #[kani::proof]
@@ -23,7 +25,14 @@ fn parse_server_response_never_panics() {
     let Some(data) = input.get(..len) else {
         return;
     };
-    let _ = parse_server_response(data);
+    // Besides never panicking: "incomplete" is only ever said about something
+    // that starts like a handshake or alert record, so the CLI can't end up
+    // waiting for more bytes of a reply that isn't TLS at all.
+    if parse_server_response(data) == Err(ParseError::Incomplete) {
+        if let Some(&content_type) = data.first() {
+            assert!(content_type == 21 || content_type == 22);
+        }
+    }
 }
 
 /// Input size and number of chained calls in the `Reader` harness.
