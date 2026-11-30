@@ -25,9 +25,17 @@ const EXT_SIGNATURE_ALGORITHMS: u16 = 13;
 const EXT_SUPPORTED_VERSIONS: u16 = 43;
 const EXT_PSK_KEY_EXCHANGE_MODES: u16 = 45;
 const EXT_KEY_SHARE: u16 = 51;
+const EXT_EC_POINT_FORMATS: u16 = 11;
+const EXT_RENEGOTIATION_INFO: u16 = 0xff01;
 
 /// TLS 1.3 cipher suites: AES-128-GCM, AES-256-GCM, ChaCha20-Poly1305.
 const CIPHER_SUITES: [u16; 3] = [0x1301, 0x1302, 0x1303];
+
+/// TLS 1.2 suites offered only with [`ClientHello::allow_tls12`]: ECDHE with
+/// AES-GCM and ChaCha20-Poly1305, then plain RSA key transport for old servers.
+const TLS12_CIPHER_SUITES: [u16; 8] = [
+    0xc02b, 0xc02f, 0xc02c, 0xc030, 0xcca9, 0xcca8, 0x009c, 0x009d,
+];
 
 /// Signature schemes a modern client offers, so servers don't refuse the
 /// hello before choosing a group.
@@ -55,6 +63,10 @@ pub struct ClientHello<'a> {
     /// Legacy session id; 32 bytes keeps middleboxes that expect TLS 1.2
     /// resumption happy.
     pub session_id: [u8; 32],
+    /// Also offer TLS 1.2 with ECDHE and RSA suites. Use this as a second
+    /// probe when a server rejects the TLS 1.3-only hello, to tell "TLS 1.2
+    /// only" apart from "no common group".
+    pub allow_tls12: bool,
 }
 
 impl ClientHello<'_> {
@@ -74,6 +86,7 @@ impl ClientHello<'_> {
     ///     groups: &[NamedGroup::X25519_MLKEM768],
     ///     random: [7; 32],
     ///     session_id: [9; 32],
+    ///     allow_tls12: false,
     /// };
     /// let mut buf = [0u8; MAX_CLIENT_HELLO_LEN];
     /// let n = hello.write(&mut buf)?;
@@ -102,6 +115,11 @@ impl ClientHello<'_> {
         let suites = w.begin(2)?;
         for suite in CIPHER_SUITES {
             w.u16(suite)?;
+        }
+        if self.allow_tls12 {
+            for suite in TLS12_CIPHER_SUITES {
+                w.u16(suite)?;
+            }
         }
         w.finish(suites)?;
         w.bytes(&[1, 0])?; // legacy_compression_methods: [null]
@@ -141,8 +159,18 @@ impl ClientHello<'_> {
         let ext = w.begin(2)?;
         let list = w.begin(1)?;
         w.u16(TLS13)?;
+        if self.allow_tls12 {
+            w.u16(TLS12)?;
+        }
         w.finish(list)?;
         w.finish(ext)?;
+
+        if self.allow_tls12 {
+            w.u16(EXT_EC_POINT_FORMATS)?;
+            w.bytes(&[0, 2, 1, 0])?; // uncompressed only
+            w.u16(EXT_RENEGOTIATION_INFO)?;
+            w.bytes(&[0, 1, 0])?; // empty, initial handshake
+        }
 
         w.u16(EXT_PSK_KEY_EXCHANGE_MODES)?;
         w.bytes(&[0, 2, 1, 1])?; // psk_dhe_ke
@@ -165,13 +193,18 @@ mod tests {
     use crate::tls::NamedGroup;
     use std::{vec, vec::Vec};
 
-    fn hello(name: &[u8], groups: &[NamedGroup]) -> ([u8; MAX_CLIENT_HELLO_LEN], usize) {
+    fn hello(
+        name: &[u8],
+        groups: &[NamedGroup],
+        tls12: bool,
+    ) -> ([u8; MAX_CLIENT_HELLO_LEN], usize) {
         let mut buf = [0u8; MAX_CLIENT_HELLO_LEN];
         let n = ClientHello {
             server_name: name,
             groups,
             random: [0xaa; 32],
             session_id: [0xbb; 32],
+            allow_tls12: tls12,
         }
         .write(&mut buf)
         .unwrap();
@@ -211,7 +244,7 @@ mod tests {
     #[test]
     fn well_formed_with_sni_groups_and_empty_key_share() {
         let groups = [NamedGroup::X25519_MLKEM768, NamedGroup::X25519];
-        let (buf, n) = hello(b"example.com", &groups);
+        let (buf, n) = hello(b"example.com", &groups, false);
         let exts = extensions(&buf[..n]);
         let get = |ty| exts.iter().find(|(t, _)| *t == ty).map(|(_, v)| v.clone());
 
@@ -224,8 +257,23 @@ mod tests {
     }
 
     #[test]
+    fn tls12_fallback_adds_version_suites_and_extensions() {
+        let groups = [NamedGroup::X25519];
+        let (buf, n) = hello(b"example.com", &groups, true);
+        let exts = extensions(&buf[..n]);
+        let get = |ty| exts.iter().find(|(t, _)| *t == ty).map(|(_, v)| v.clone());
+        assert_eq!(get(43), Some(vec![4, 3, 4, 3, 3]));
+        assert_eq!(get(11), Some(vec![1, 0]));
+        assert_eq!(get(0xff01), Some(vec![0]));
+        // Without the flag none of that is sent.
+        let (buf, n) = hello(b"example.com", &groups, false);
+        let exts = extensions(&buf[..n]);
+        assert!(exts.iter().all(|(t, _)| *t != 11 && *t != 0xff01));
+    }
+
+    #[test]
     fn no_sni_when_name_is_empty() {
-        let (buf, n) = hello(b"", &[NamedGroup::X25519]);
+        let (buf, n) = hello(b"", &[NamedGroup::X25519], false);
         assert!(extensions(&buf[..n]).iter().all(|(t, _)| *t != 0));
     }
 
@@ -233,7 +281,7 @@ mod tests {
     fn largest_hello_fits_the_advertised_bound() {
         let name = [b'a'; 253];
         let groups = [NamedGroup::X25519; 32];
-        let (_, n) = hello(&name, &groups);
+        let (_, n) = hello(&name, &groups, true);
         assert!(n <= MAX_CLIENT_HELLO_LEN);
     }
 
@@ -245,6 +293,7 @@ mod tests {
             groups: &[],
             random: [0; 32],
             session_id: [0; 32],
+            allow_tls12: false,
         };
         assert_eq!(h.write(&mut buf), Err(Error::BadLength));
         let h = ClientHello {
