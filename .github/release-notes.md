@@ -1,9 +1,10 @@
-Two checks, one small binary:
+Three checks, one small binary:
 
 - `cipherproof site <host>`: does the server negotiate post-quantum key exchange?
 - `cipherproof btc <address>`: is this Bitcoin address's public key exposed? It takes an address only, never a key or seed.
+- `cipherproof keys`: are your SSH and OpenPGP public keys still safe? Weak keys and harvestable encryption keys fail the check. It reads public keys only and refuses private ones.
 
-What backs that up is in [evidence/](https://github.com/lcbasu/cipherproof/tree/{{TAG}}/evidence): local lab servers, OpenSSL and explorer crosschecks, fuzzing, and bounded Kani proofs for the TLS parser.
+What backs that up is in [evidence/](https://github.com/lcbasu/cipherproof/tree/{{TAG}}/evidence): local lab servers, crosschecks against OpenSSL, block explorers, ssh-keygen and gpg, fuzzing, and bounded Kani proofs for the TLS parser.
 
 Every binary below was built by this repository's public
 [release workflow](https://github.com/lcbasu/cipherproof/actions/workflows/release.yml),

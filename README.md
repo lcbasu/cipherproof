@@ -48,12 +48,12 @@ Grab a signed binary from [Releases](https://github.com/lcbasu/cipherproof/relea
 and you can check that before running it:
 
 ```sh
-gh attestation verify cipherproof-v0.2.0-<target>.tar.gz --repo lcbasu/cipherproof
+gh attestation verify cipherproof-v0.3.0-<target>.tar.gz --repo lcbasu/cipherproof
 ```
 
 Or run the whole check, the way the [evidence](evidence/#6-releases-verified-tamper-tested-rebuilt)
-was produced: `scripts/verify-release.sh v0.2.0 <target>`. Linux binaries are
-reproducible, so `scripts/reproduce.sh v0.2.0 aarch64` rebuilds one with Docker
+was produced: `scripts/verify-release.sh v0.3.0 <target>`. Linux binaries are
+reproducible, so `scripts/reproduce.sh v0.3.0 aarch64` rebuilds one with Docker
 and compares bytes with the release.
 
 ## Build from source
