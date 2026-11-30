@@ -7,6 +7,8 @@
 #![no_std]
 #![forbid(unsafe_code)]
 
+pub mod tls;
+
 /// How ready one thing (a key, a site, a dependency) is for a cryptographic
 /// break.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
