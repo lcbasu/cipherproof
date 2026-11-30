@@ -15,6 +15,9 @@ pub mod bytes;
 mod sha256;
 pub mod tls;
 
+#[cfg(kani)]
+mod proofs;
+
 /// How ready one thing (a key, a site, a dependency) is for a cryptographic
 /// break.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
