@@ -1,0 +1,13 @@
+# cipherproof btc crosscheck
+# date      2026-11-30T04:55:32Z
+# cipherproof 0.1.0 (57babc1)
+# machine   Darwin arm64
+
+ADDRESS                  MEMPOOL.SPACE       BLOCKSTREAM.INFO    PYTHON (RULE)       AGREE
+34xp4vRoCG...4Twseo      quantum-vulnerable  quantum-vulnerable  quantum-vulnerable  yes   exchange-cold-wallet-P2SH
+bc1qgdjqv0...jwvw97      quantum-vulnerable  quantum-vulnerable  quantum-vulnerable  yes   exchange-cold-wallet-P2WSH
+bc1qw508d6...v8f3t4      ready               ready               ready               yes   BIP-173-example
+bc1p0xlxvl...zk5jj0      ready               ready               ready               yes   BIP-350-example
+1A1zP1eP5Q...DivfNa      ready               ready               ready               yes   genesis-P2PKH
+
+5 of 5 agree

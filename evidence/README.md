@@ -102,8 +102,41 @@ different machine, OS and directory.
 [verify](release-verify-2026-11-30.txt), [tamper](release-tamper-2026-11-30.txt),
 [reproduce](release-reproduce-2026-11-30.txt)
 
+### 8. Bitcoin: three-way crosscheck on public addresses
+
+Each address is checked three ways: cipherproof with mempool.space as the
+data source, cipherproof with blockstream.info, and the exposure rule written
+again from scratch in a few lines of Python on blockstream.info's raw JSON.
+Only well-known public addresses are used (two exchange cold wallets, the
+BIP-173 and BIP-350 examples, the genesis address), never private users'.
+
+![btc crosscheck](btc-crosscheck-2026-11-30.png)
+
+Offline, the default: Taproot is decided from the address alone, other types
+say what they need, and a one-character typo fails the checksum.
+
+![btc offline](btc-offline-2026-11-30.png)
+
+The two new parsers were fuzzed too:
+
+| Target | Inputs | Crashes |
+|---|---|---|
+| `btc_address` | 228,334,534 | 0 |
+| `esplora_stats` | 155,126,479 | 0 |
+
+![address fuzz run](fuzz-btc_address-2026-11-30.png)
+
+`scripts/btc-crosscheck.sh` · logs: [crosscheck](btc-crosscheck-2026-11-30.txt),
+[offline](btc-offline-2026-11-30.txt), [address fuzz](fuzz-btc_address-2026-11-30.txt),
+[reply fuzz](fuzz-esplora_stats-2026-11-30.txt). Address parsing is also
+checked against every BIP-173 and BIP-350 test vector in the unit tests.
+
 ## What this does not prove
 
+- **One address at a time.** `btc` sees an address's own history; a key
+  made public some other way (an old pay-to-public-key output, reuse across
+  address types) isn't detected. The genesis address shows this: its key is
+  famous, but the address itself has never been spent from.
 - **Sites change.** A public site's verdict is true for the date in the
   header. That's why the crosscheck reruns weekly in CI.
 - **Only Linux binaries are reproducible.** macOS and Windows builds are

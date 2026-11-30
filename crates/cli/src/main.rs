@@ -1,5 +1,6 @@
 //! `cipherproof` command-line tool.
 
+mod btc;
 mod site;
 
 use std::ffi::OsString;
@@ -16,13 +17,18 @@ Usage:
 Commands:
   site <host[:port]>...   Does the server negotiate post-quantum key exchange?
                           Options: --timeout <seconds> (default 5)
+  btc <address>...        Is this Bitcoin address's public key exposed?
+                          Offline by default: decides Taproot, flags the rest.
+                          --online         look up history (needs curl)
+                          --esplora <url>  your own Esplora API (implies --online)
+                          Never asks for, or accepts, a key or seed phrase.
   help                    Show this message
   version                 Print the version
 
 Exit status: 0 all ready, 1 something needs action, 2 usage error,
 3 a check could not complete.
 
-More commands land as they ship: btc, keys, scan.
+More commands land as they ship: keys, scan.
 ";
 
 const EXIT_NEEDS_ACTION: u8 = 1;
@@ -43,6 +49,7 @@ fn main() -> ExitCode {
             writeln!(out, "cipherproof {}", env!("CARGO_PKG_VERSION")).map(|()| 0)
         }
         Some("site") => run_site(&mut out, args.collect()),
+        Some("btc") => run_btc(&mut out, args.collect()),
         Some(other) => Err(usage_error(&format!("unknown command '{other}'"))),
     };
 
@@ -96,6 +103,72 @@ fn run_site(out: &mut impl Write, args: Vec<OsString>) -> io::Result<u8> {
             }
             Err(e) => {
                 writeln!(out, "{target:<32} {:<19} {e}", "error")?;
+                code = EXIT_INCOMPLETE;
+            }
+        }
+    }
+    Ok(code)
+}
+
+fn run_btc(out: &mut impl Write, args: Vec<OsString>) -> io::Result<u8> {
+    let mut timeout = Duration::from_secs(15);
+    let mut esplora: Option<String> = None;
+    let mut addresses = Vec::new();
+    let mut args = args.into_iter();
+    while let Some(arg) = args.next() {
+        let Some(arg) = arg.to_str() else {
+            return Err(usage_error("arguments must be valid UTF-8"));
+        };
+        match arg {
+            "--online" => {
+                esplora.get_or_insert_with(|| btc::DEFAULT_ESPLORA.to_owned());
+            }
+            "--esplora" => {
+                let url = args
+                    .next()
+                    .and_then(|v| v.into_string().ok())
+                    .filter(|u| u.starts_with("https://") || u.starts_with("http://"))
+                    .ok_or_else(|| usage_error("--esplora takes an http(s) URL"))?;
+                esplora = Some(url);
+            }
+            "--timeout" => {
+                let secs = args
+                    .next()
+                    .and_then(|v| v.to_str().and_then(|s| s.parse::<u64>().ok()))
+                    .filter(|s| (1..=120).contains(s))
+                    .ok_or_else(|| usage_error("--timeout takes 1 to 120 seconds"))?;
+                timeout = Duration::from_secs(secs);
+            }
+            a if a.starts_with('-') => return Err(usage_error(&format!("unknown option '{a}'"))),
+            a => addresses.push(a.to_owned()),
+        }
+    }
+    if addresses.is_empty() {
+        return Err(usage_error("btc needs at least one address"));
+    }
+    if let Some(url) = &esplora {
+        // Looking an address up tells that server you care about it.
+        let _ = writeln!(
+            io::stderr(),
+            "cipherproof: asking {url} about {} address(es); that server can see which.",
+            addresses.len()
+        );
+    }
+
+    let mut code = 0;
+    for address in &addresses {
+        match btc::check(address, esplora.as_deref(), timeout) {
+            Ok(report) => {
+                btc::print(out, &report)?;
+                // "unknown" (e.g. offline P2PKH) also needs a look, so it fails
+                // a CI gate just like a vulnerable address.
+                let v = report.assessment.verdict;
+                if code == 0 && (v.needs_action() || v == cipherproof_core::Verdict::Unknown) {
+                    code = EXIT_NEEDS_ACTION;
+                }
+            }
+            Err(e) => {
+                writeln!(out, "{address:<62} {:<19} {e}", "error")?;
                 code = EXIT_INCOMPLETE;
             }
         }

@@ -83,6 +83,36 @@ When a server *prefers* a classical group but would accept a post-quantum one
 if that's all the client offered, `cipherproof` says so. The verdict is still
 `quantum-vulnerable`, because that's what a real browser gets.
 
+## Is my Bitcoin exposed?
+
+A quantum computer that can run Shor's algorithm turns a public key into its
+private key. Most Bitcoin addresses only publish a *hash* of the key until you
+spend from them; Taproot (`bc1p…`) publishes the key itself. Spending from an
+address and then sending more coins to it again is how keys end up exposed
+with money behind them.
+
+```console
+$ cipherproof btc bc1p0xlx…zk5jj0 1A1zP1eP…DivfNa
+bc1p0xlx…zk5jj0   quantum-vulnerable  Taproot: the output is a public key
+1A1zP1eP…DivfNa   unknown             P2PKH: the address holds only a hash; use --online to check history
+
+$ cipherproof btc --online 34xp4vRoCGJym3xR7yCVPFHoCNxv4Twseo
+34xp4vRoCGJym3xR7yCVPFHoCNxv4Twseo   quantum-vulnerable  P2SH: key revealed by a past spend, 248597.59313784 BTC exposed
+```
+
+- **It only ever takes an address.** Never a private key, never a seed
+  phrase. Anything that asks for those is a scam, whatever it calls itself.
+- **Offline by default.** The address type alone settles Taproot. `--online`
+  looks up the history through your system's `curl` (mempool.space by default,
+  or your own node with `--esplora <url>`), and says so on stderr, because that
+  server learns which addresses you asked about. The explorer is also trusted
+  for the history it reports; run your own node to remove that trust.
+- **It sees one address's history.** A key can also be public for other
+  reasons (an old pay-to-public-key output, the same key in another address
+  type), so "ready" means *this address* hasn't revealed it.
+- **The fix today:** move coins from exposed addresses to a fresh address
+  that has never been spent from, and don't reuse addresses.
+
 ## Use it as a CI gate
 
 The exit status is the contract:
@@ -93,6 +123,9 @@ The exit status is the contract:
 | `1` | At least one host needs action |
 | `2` | You called it wrong (usage) |
 | `3` | A check couldn't finish (DNS, timeout, not TLS) |
+
+`btc` treats `unknown` as needing action too, so an offline run over
+P2PKH or SegWit addresses exits `1` until you add `--online`.
 
 ```yaml
 # .github/workflows/pq.yml
@@ -215,7 +248,7 @@ flowchart TB
   tested. The record header is validated before its length is trusted, so an
   HTTP error page fails fast instead of being read as half a record.
 - **Zero dependencies.** `Cargo.lock` has two entries and both are this repo.
-- **Small.** The release binary is ~330 KB. The core builds for
+- **Small.** The release binary is under 400 KB. The core builds for
   `thumbv6m-none-eabi`, `thumbv7em-none-eabihf`, `riscv32imc-unknown-none-elf`
   and `wasm32-unknown-unknown` in CI, so a device can check its own peers.
 - **Pinned and audited.** Pinned toolchain, actions pinned by commit, MSRV
@@ -229,7 +262,7 @@ proofs that it can't panic, within bounds.
 | Command | Question it answers | Status |
 |---|---|---|
 | `cipherproof site` | Will this server's traffic survive harvest-now-decrypt-later? | **works** |
-| `cipherproof btc <address>` | Has this Bitcoin address exposed its public key on-chain? Address only. It will never ask for a seed or a key. | next |
+| `cipherproof btc <address>` | Has this Bitcoin address exposed its public key on-chain? Address only. It will never ask for a seed or a key. | **works** |
 | `cipherproof keys` | Are my SSH and PGP keys still a sensible size and type? | planned |
 | `cipherproof scan .` | Which algorithms does this codebase use, and what should change first? | planned |
 | `--json` | Machine-readable output for dashboards | planned |
