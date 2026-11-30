@@ -107,8 +107,8 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - run: rustup toolchain install nightly-2026-11-27 --profile minimal
-      - run: cargo +nightly-2026-11-27 install cargo-fuzz --version 0.13.2 --locked
+      - run: rustup toolchain install nightly-2026-11-30 --profile minimal
+      - run: cargo +nightly-2026-11-30 install cargo-fuzz --version 0.13.2 --locked
       - name: Fuzz ${{ matrix.target }} for 60 s
-        run: cargo +nightly-2026-11-27 fuzz run ${{ matrix.target }} -- -max_total_time=60 -dict=tls.dict
+        run: cargo +nightly-2026-11-30 fuzz run ${{ matrix.target }} -- -max_total_time=60 -dict=tls.dict
         working-directory: fuzz
