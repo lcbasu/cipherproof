@@ -1,0 +1,15 @@
+# cipherproof footprint
+# date        2026-11-30T02:57:17Z
+# commit      c1f1299
+# machine     Darwin arm64, rustc 1.97.1 (8bab26f4f 2026-07-14)
+
+release binary               336368 bytes (328 KiB)
+packages in Cargo.lock       2 (both are this repo)
+unsafe blocks                0 (and the compiler forbids any: unsafe_code = "forbid")
+site example.com             9104 KiB peak RSS, 0.18 s wall
+
+cipherproof-core, no OS, no allocator:
+  thumbv6m-none-eabi             builds
+  thumbv7em-none-eabihf          builds
+  riscv32imc-unknown-none-elf    builds
+  wasm32-unknown-unknown         builds
