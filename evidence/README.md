@@ -243,6 +243,9 @@ What it means, and what it doesn't:
   encrypts to them isn't something public keys can show.
 - **Keys on GitHub can be stale.** A weak key listed there may no longer be
   in use, but it's still published and accepted for that account.
+- **No list, ever.** The keys are already public on GitHub, but small
+  counts in a named group could be re-identified by refetching. That is why
+  only totals are published, and per-user results never will be.
 - **Signing keys aren't counted as at risk today.** Classical SSH and
   OpenPGP signing keys are quantum-vulnerable, but nothing recorded today
   can be forged retroactively, so they're reported, not alarmed on.
