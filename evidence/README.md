@@ -121,7 +121,7 @@ its bound.
 ![kani run](kani-2026-11-30.png)
 
 `cargo kani -p cipherproof-core --output-format terse` · [log](kani-2026-11-30.txt).
-Kani 0.68.0, CBMC 6.11.0. CI runs the same proofs on every pull request.
+Kani 0.68.0, CBMC 6.11.0. CI reruns the proofs whenever `crates/core` changes, and weekly ([kani workflow](../.github/workflows/kani.yml)).
 Times are from a shared, heavily loaded Mac and vary run to run. The
 "unsupported constructs" warning is harmless here: Kani fails any harness
 that reaches one, and all five pass.

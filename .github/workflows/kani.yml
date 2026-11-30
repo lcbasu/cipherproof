@@ -1,0 +1,36 @@
+name: kani
+
+# Bounded proofs that the parser and writers can't panic
+# (crates/core/src/proofs.rs). About 15 minutes on a standard runner, so it
+# runs when the proven code changes, weekly, and on demand, not on every PR.
+
+on:
+  pull_request:
+    paths:
+      - crates/core/**
+      - Cargo.toml
+      - Cargo.lock
+      - rust-toolchain.toml
+      - .github/workflows/kani.yml
+  push:
+    branches: [main]
+    paths:
+      - crates/core/**
+  schedule:
+    - cron: "41 5 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  kani:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: model-checking/kani-github-action@f838096619a707b0f6b2118cf435eaccfa33e51f # v1.1
+        with:
+          kani-version: '0.68.0'
+          args: -p cipherproof-core
