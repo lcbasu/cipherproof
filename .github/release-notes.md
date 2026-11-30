@@ -14,7 +14,7 @@ gh attestation verify cipherproof-{{TAG}}-<target>.tar.gz --repo lcbasu/cipherpr
 
 # 2. The checksum file is signed with a keyless Sigstore signature
 cosign verify-blob SHA256SUMS --bundle SHA256SUMS.sigstore.json \
-  --certificate-identity-regexp '^https://github.com/lcbasu/cipherproof/' \
+  --certificate-identity-regexp '^https://github.com/lcbasu/cipherproof/\.github/workflows/release\.yml@refs/tags/v' \
   --certificate-oidc-issuer https://token.actions.githubusercontent.com
 
 # 3. Your download matches the signed checksum

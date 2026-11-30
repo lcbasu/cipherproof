@@ -51,7 +51,7 @@ fi
 echo
 echo "\$ cosign verify-blob SHA256SUMS --bundle SHA256SUMS.sigstore.json ..."
 cosign verify-blob SHA256SUMS --bundle SHA256SUMS.sigstore.json \
-  --certificate-identity-regexp "^https://github.com/$repo/" \
+  --certificate-identity-regexp "^https://github.com/$repo/\\.github/workflows/release\\.yml@refs/tags/v" \
   --certificate-oidc-issuer https://token.actions.githubusercontent.com 2>&1 | sed 's/^/  /'
 
 echo
