@@ -25,7 +25,8 @@ Commands:
                           Never asks for, or accepts, a key or seed phrase.
   keys [file...]          Are my SSH and OpenPGP public keys still safe?
                           No files: ~/.ssh/*.pub, ~/.ssh/authorized_keys and
-                          the gpg public keyring (--no-gpg to skip it).
+                          your own gpg keys (--no-gpg to skip, --gpg-all for
+                          every key in the keyring).
                           Reads public keys only; private keys are refused.
   help                    Show this message
   version                 Print the version
@@ -184,11 +185,16 @@ fn run_btc(out: &mut impl Write, args: Vec<OsString>) -> io::Result<u8> {
 
 fn run_keys(out: &mut impl Write, args: Vec<OsString>) -> io::Result<u8> {
     let mut use_gpg = None;
+    let mut gpg_all = false;
     let mut files = Vec::new();
     for arg in args {
         match arg.to_str() {
             Some("--no-gpg") => use_gpg = Some(false),
             Some("--gpg") => use_gpg = Some(true),
+            Some("--gpg-all") => {
+                use_gpg = Some(true);
+                gpg_all = true;
+            }
             Some(a) if a.starts_with('-') => {
                 return Err(usage_error(&format!("unknown option '{a}'")));
             }
@@ -206,7 +212,7 @@ fn run_keys(out: &mut impl Write, args: Vec<OsString>) -> io::Result<u8> {
         keys::scan_file(f, &mut scan);
     }
     if use_gpg.unwrap_or(defaults) {
-        keys::scan_gpg(&mut scan);
+        keys::scan_gpg(&mut scan, gpg_all);
     }
     if scan.keys.is_empty() && scan.problems.is_empty() {
         writeln!(out, "no public keys found")?;

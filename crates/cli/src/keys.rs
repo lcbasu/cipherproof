@@ -175,13 +175,53 @@ fn scan_pgp_binary(name: &str, data: &[u8], scan: &mut Scan) {
     }
 }
 
-/// The public keyring, from the system `gpg`, if it's installed.
-pub(crate) fn scan_gpg(scan: &mut Scan) {
-    let out = Command::new("gpg")
-        .args(["--batch", "--no-tty", "--export"])
+/// Fingerprints of keys whose secret half is in the gpg keyring: your own.
+fn own_fingerprints() -> Vec<String> {
+    let Ok(o) = Command::new("gpg")
+        .args(["--batch", "--no-tty", "--with-colons", "--list-secret-keys"])
         .stdin(Stdio::null())
         .stderr(Stdio::null())
-        .output();
+        .output()
+    else {
+        return Vec::new();
+    };
+    // "sec" starts a key; the "fpr" line right after it is its fingerprint.
+    let text = String::from_utf8_lossy(&o.stdout);
+    let mut fprs = Vec::new();
+    let mut want = false;
+    for line in text.lines() {
+        let mut fields = line.split(':');
+        match fields.next() {
+            Some("sec") => want = true,
+            Some("fpr") if want => {
+                if let Some(f) = fields
+                    .nth(8)
+                    .filter(|f| f.bytes().all(|b| b.is_ascii_hexdigit()))
+                {
+                    fprs.push(f.to_owned());
+                }
+                want = false;
+            }
+            _ => {}
+        }
+    }
+    fprs
+}
+
+/// Public keys from the system `gpg`, if it's installed: by default only
+/// your own (keys you hold the secret half of), or the whole keyring with
+/// `all`. Only public keys are ever exported.
+pub(crate) fn scan_gpg(scan: &mut Scan, all: bool) {
+    let mut cmd = Command::new("gpg");
+    cmd.args(["--batch", "--no-tty", "--export"]);
+    if !all {
+        let fprs = own_fingerprints();
+        if fprs.is_empty() {
+            return; // no keys of your own: nothing to check
+        }
+        cmd.arg("--").args(fprs);
+    }
+    let out = cmd.stdin(Stdio::null()).stderr(Stdio::null()).output();
     match out {
         Ok(o) if o.status.success() && !o.stdout.is_empty() => {
             if looks_private(o.stdout.get(..64).unwrap_or(&o.stdout)) {
@@ -189,7 +229,7 @@ pub(crate) fn scan_gpg(scan: &mut Scan) {
             }
             scan_pgp_binary("gpg", &o.stdout, scan);
         }
-        _ => {} // no gpg, or an empty keyring: nothing to check
+        _ => {} // no gpg, or nothing exported
     }
 }
 

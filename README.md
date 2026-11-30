@@ -127,8 +127,8 @@ gnupg25-ed25519-kyber.asc subkey 5  quantum-vulnerable  ECDH Curve25519        e
 ```
 
 Those are the test keys in `crates/core/src/keys/testdata`. With no arguments
-it reads `~/.ssh/*.pub`, `~/.ssh/authorized_keys` and your
-`gpg` public keyring. Pass files to check those instead (`.pub`,
+it reads `~/.ssh/*.pub`, `~/.ssh/authorized_keys` and your own `gpg` keys
+(the ones you hold the secret half of; `--gpg-all` checks the whole keyring). Pass files to check those instead (`.pub`,
 `authorized_keys`, `known_hosts`, or OpenPGP keys, armored or binary).
 
 - **Public keys only.** A file that starts like a private key is refused
