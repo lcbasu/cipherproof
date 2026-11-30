@@ -73,7 +73,11 @@ fn lookup(
     let url = format!("{}/address/{}", base.trim_end_matches('/'), input);
     // https only, unless the user explicitly pointed at a plain-http node of
     // their own. Redirects can never downgrade to http.
-    let proto = if base.starts_with("http://") { "=http,https" } else { "=https" };
+    let proto = if base.starts_with("http://") {
+        "=http,https"
+    } else {
+        "=https"
+    };
     let out = Command::new("curl")
         .args(["--silent", "--show-error", "--fail", "--location"])
         .args(["--proto", proto, "--proto-redir", "=https"])
