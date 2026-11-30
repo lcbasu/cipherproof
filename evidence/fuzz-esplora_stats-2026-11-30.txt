@@ -1,0 +1,13 @@
+# cargo +nightly-2026-11-30 fuzz run esplora_stats -- -max_total_time=300
+# date      2026-11-30T04:38:29Z
+# commit    57babc1 (btc/coin-check, uncommitted)
+# machine   Darwin arm64, rustc 1.102.0-nightly (2be539647 2026-11-29)
+
+INFO: Seed: 4219326110
+#9	INITED cov: 26 ft: 33 corp: 8/298b exec/s: 0 rss: 36Mb
+#155126479	DONE   cov: 27 ft: 34 corp: 9/299b lim: 4096 exec/s: 515370 rss: 453Mb
+Done 155126479 runs in 301 second(s)
+stat::number_of_executed_units: 155126479
+stat::average_exec_per_sec:     515370
+stat::new_units_added:          6
+crashes found: 0  (fuzz/artifacts/esplora_stats has 0 files)

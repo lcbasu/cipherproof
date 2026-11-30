@@ -1,0 +1,12 @@
+# cipherproof btc (offline, the default)
+# date      2026-11-30T04:56:06Z
+# commit    57babc1
+# machine   Darwin arm64
+
+$ cipherproof btc bc1p0xlx...zk5jj0 1A1zP1eP...DivfNa 3J98t1Wp...WNLx
+bc1p0xlxvlhemja6c4dqv22uapctqupfhlxm9h8z3k2e72q4k9hcz7vqzk5jj0 quantum-vulnerable  Taproot: the output is a public key
+1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa                             unknown             P2PKH: the address holds only a hash; use --online to check history
+3J98t1WpEZ73CNmQviecrnyiWrnqRhWNLx                             error               not a valid address (BadChecksum)
+exit 3
+
+# the last address has one character changed from a real one: the checksum catches it

@@ -1,0 +1,13 @@
+# cargo +nightly-2026-11-30 fuzz run btc_address -- -max_total_time=300
+# date      2026-11-30T04:44:39Z
+# commit    57babc1 (btc/coin-check)
+# machine   Darwin arm64, rustc 1.102.0-nightly (2be539647 2026-11-29)
+
+INFO: Seed: 290590904
+#695	INITED cov: 266 ft: 886 corp: 552/12482b exec/s: 0 rss: 45Mb
+#228334534	DONE   cov: 266 ft: 887 corp: 553/12512b lim: 4096 exec/s: 758586 rss: 517Mb
+Done 228334534 runs in 301 second(s)
+stat::number_of_executed_units: 228334534
+stat::average_exec_per_sec:     758586
+stat::new_units_added:          5
+crashes found: 0  (fuzz/artifacts/btc_address has 0 files)
