@@ -36,7 +36,17 @@ for c in "${cases[@]}"; do
     $flags -www -quiet >/dev/null 2>&1 &
   pids+=($!)
 done
-sleep 1
+# Wait until every server accepts connections (up to 5 s each) rather than
+# guessing with a fixed sleep.
+for c in "${cases[@]}"; do
+  IFS='|' read -r name port _ _ _ <<<"$c"
+  for _ in $(seq 50); do
+    (exec 3<>"/dev/tcp/127.0.0.1/$port") 2>/dev/null && continue 2
+    sleep 0.1
+  done
+  echo "lab: $name server never came up on port $port" >&2
+  exit 2
+done
 
 printf '# cipherproof lab\n'
 printf '# cipherproof %s (%s)\n' "$("$cipherproof" version | awk '{print $2}')" \

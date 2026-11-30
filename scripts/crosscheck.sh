@@ -57,6 +57,10 @@ printf '%-22s %-20s %-20s %s\n' HOST CIPHERPROOF OPENSSL MATCH
 total=0 agree=0
 while read -r target; do
   [[ -z $target || $target == \#* ]] && continue
+  if [[ $target == \[* ]]; then
+    echo "crosscheck: bracketed IPv6 is not supported here: $target" >&2
+    exit 2
+  fi
   host=${target%%:*}
   port=${target##*:}; [[ $port == "$host" ]] && port=443
   total=$((total + 1))
