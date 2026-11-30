@@ -169,6 +169,28 @@ The two new parsers were fuzzed too:
 [reply fuzz](fuzz-esplora_stats-2026-11-30.txt). Address parsing is also
 checked against every BIP-173 and BIP-350 test vector in the unit tests.
 
+### 9. Keys: checked against the tools that made them
+
+Every run generates fresh throwaway keys with `ssh-keygen` and `gpg` in a
+temporary directory (never `~/.ssh` or `~/.gnupg`), then compares what
+cipherproof reports with what the generating tool reports (`ssh-keygen -l`,
+`gpg --with-colons`). Each SSH private key is also offered to cipherproof,
+which has to refuse it.
+
+![keys crosscheck](keys-crosscheck-2026-11-30.png)
+
+The OpenPGP parser is also tested on the RFC 9980 sample key (Ed25519 with an
+ML-KEM-768+X25519 subkey, from the IETF document), and both new parsers were
+fuzzed:
+
+| Target | Inputs | Crashes |
+|---|---|---|
+| `ssh_line` | 63,286,200 | 0 |
+| `pgp_key` | 23,112,317 | 0 |
+
+`scripts/keys-crosscheck.sh` · logs: [crosscheck](keys-crosscheck-2026-11-30.txt),
+[SSH fuzz](fuzz-ssh_line-2026-11-30.txt), [OpenPGP fuzz](fuzz-pgp_key-2026-11-30.txt)
+
 ## What this does not prove
 
 - **One address at a time.** `btc` sees an address's own history; a key

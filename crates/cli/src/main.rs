@@ -1,6 +1,7 @@
 //! `cipherproof` command-line tool.
 
 mod btc;
+mod keys;
 mod site;
 
 use std::ffi::OsString;
@@ -22,13 +23,18 @@ Commands:
                           --online         look up history (needs curl)
                           --esplora <url>  your own Esplora API (implies --online)
                           Never asks for, or accepts, a key or seed phrase.
+  keys [file...]          Are my SSH and OpenPGP public keys still safe?
+                          No files: ~/.ssh/*.pub, ~/.ssh/authorized_keys and
+                          your own gpg keys (--no-gpg to skip, --gpg-all for
+                          every key in the keyring).
+                          Reads public keys only; private keys are refused.
   help                    Show this message
   version                 Print the version
 
 Exit status: 0 all ready, 1 something needs action, 2 usage error,
 3 a check could not complete.
 
-More commands land as they ship: keys, scan.
+More commands land as they ship: scan.
 ";
 
 const EXIT_NEEDS_ACTION: u8 = 1;
@@ -50,6 +56,7 @@ fn main() -> ExitCode {
         }
         Some("site") => run_site(&mut out, args.collect()),
         Some("btc") => run_btc(&mut out, args.collect()),
+        Some("keys") => run_keys(&mut out, args.collect()),
         Some(other) => Err(usage_error(&format!("unknown command '{other}'"))),
     };
 
@@ -174,4 +181,49 @@ fn run_btc(out: &mut impl Write, args: Vec<OsString>) -> io::Result<u8> {
         }
     }
     Ok(code)
+}
+
+fn run_keys(out: &mut impl Write, args: Vec<OsString>) -> io::Result<u8> {
+    let mut use_gpg = None;
+    let mut gpg_all = false;
+    let mut files = Vec::new();
+    for arg in args {
+        match arg.to_str() {
+            Some("--no-gpg") => use_gpg = Some(false),
+            Some("--gpg") => use_gpg = Some(true),
+            Some("--gpg-all") => {
+                use_gpg = Some(true);
+                gpg_all = true;
+            }
+            Some(a) if a.starts_with('-') => {
+                return Err(usage_error(&format!("unknown option '{a}'")));
+            }
+            _ => files.push(std::path::PathBuf::from(arg)),
+        }
+    }
+    // With no files, check the usual places; with files, only those (plus
+    // the keyring if --gpg is given).
+    let defaults = files.is_empty();
+    if defaults {
+        files = keys::default_ssh_files();
+    }
+    let mut scan = keys::Scan::default();
+    for f in &files {
+        keys::scan_file(f, &mut scan);
+    }
+    if use_gpg.unwrap_or(defaults) {
+        keys::scan_gpg(&mut scan, gpg_all);
+    }
+    if scan.keys.is_empty() && scan.problems.is_empty() {
+        writeln!(out, "no public keys found")?;
+        return Ok(0);
+    }
+    let act = keys::print(out, &scan)?;
+    Ok(if !scan.problems.is_empty() {
+        EXIT_INCOMPLETE
+    } else if act {
+        EXIT_NEEDS_ACTION
+    } else {
+        0
+    })
 }

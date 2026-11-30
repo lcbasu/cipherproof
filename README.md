@@ -113,6 +113,37 @@ $ cipherproof btc --online 34xp4vRoCGJym3xR7yCVPFHoCNxv4Twseo
 - **The fix today:** move coins from exposed addresses to a fresh address
   that has never been spent from, and don't reuse addresses.
 
+## Are my own keys still safe?
+
+```console
+$ cipherproof keys id_rsa_1024.pub id_ed25519.pub gnupg25-ed25519-kyber.asc
+id_rsa_1024.pub:1                   weak                RSA-1024               sign     weak today: replace now
+id_ed25519.pub:1                    quantum-vulnerable  Ed25519                sign     fine until a quantum computer exists; OpenSSH has no post-quantum keys yet
+gnupg25-ed25519-kyber.asc primary   quantum-vulnerable  Ed25519                sign     signing: forgeable only once a quantum computer exists; no harvest risk  [lab-ed25519 <lab-ed25519@example.invalid>]
+gnupg25-ed25519-kyber.asc subkey 2  ready               ML-KEM hybrid (GnuPG)  encrypt  post-quantum
+gnupg25-ed25519-kyber.asc subkey 3  ready               ML-KEM hybrid (GnuPG)  encrypt  post-quantum
+gnupg25-ed25519-kyber.asc subkey 4  ready               ML-KEM hybrid (GnuPG)  encrypt  post-quantum
+gnupg25-ed25519-kyber.asc subkey 5  quantum-vulnerable  ECDH Curve25519        encrypt  encryption: messages to it can be recorded now and read later; add an ML-KEM subkey (GnuPG 2.5+)
+```
+
+Those are the test keys in `crates/core/src/keys/testdata`. With no arguments
+it reads `~/.ssh/*.pub`, `~/.ssh/authorized_keys` and your own `gpg` keys
+(the ones you hold the secret half of; `--gpg-all` checks the whole keyring). Pass files to check those instead (`.pub`,
+`authorized_keys`, `known_hosts`, or OpenPGP keys, armored or binary).
+
+- **Public keys only.** A file that starts like a private key is refused
+  after its first 64 bytes, before any key material is read. In `~/.ssh` only
+  `*.pub` and `authorized_keys` are opened.
+- **Signing and encryption are different problems.** A recorded conversation
+  can't be retroactively forged, so classical *signing* keys are fine until a
+  quantum computer exists. *Encryption* keys are different: anything sent to
+  them can be stored today and read later, so those are what to fix first.
+  GnuPG 2.5 can add an ML-KEM subkey today.
+- **Understands post-quantum OpenPGP:** RFC 9980 (ML-KEM-768+X25519,
+  ML-DSA-65+Ed25519 and friends) and GnuPG 2.5's Kyber subkeys.
+- Exit status `1` means something needs action now: a weak key, or a
+  classical encryption key. Quantum-vulnerable signing keys don't fail it.
+
 ## Use it as a CI gate
 
 The exit status is the contract:
@@ -248,7 +279,7 @@ flowchart TB
   tested. The record header is validated before its length is trusted, so an
   HTTP error page fails fast instead of being read as half a record.
 - **Zero dependencies.** `Cargo.lock` has two entries and both are this repo.
-- **Small.** The release binary is under 400 KB. The core builds for
+- **Small.** The release binary is about 400 KB. The core builds for
   `thumbv6m-none-eabi`, `thumbv7em-none-eabihf`, `riscv32imc-unknown-none-elf`
   and `wasm32-unknown-unknown` in CI, so a device can check its own peers.
 - **Pinned and audited.** Pinned toolchain, actions pinned by commit, MSRV
@@ -263,7 +294,7 @@ proofs that it can't panic, within bounds.
 |---|---|---|
 | `cipherproof site` | Will this server's traffic survive harvest-now-decrypt-later? | **works** |
 | `cipherproof btc <address>` | Has this Bitcoin address exposed its public key on-chain? Address only. It will never ask for a seed or a key. | **works** |
-| `cipherproof keys` | Are my SSH and PGP keys still a sensible size and type? | planned |
+| `cipherproof keys` | Are my SSH and PGP keys still a sensible size and type? | **works** |
 | `cipherproof scan .` | Which algorithms does this codebase use, and what should change first? | planned |
 | `--json` | Machine-readable output for dashboards | planned |
 

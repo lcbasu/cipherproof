@@ -104,6 +104,11 @@ impl<'a> Reader<'a> {
         self.rest.is_empty()
     }
 
+    /// Everything left, consuming it.
+    pub(crate) fn rest(&mut self) -> &'a [u8] {
+        core::mem::take(&mut self.rest)
+    }
+
     pub(crate) fn take(&mut self, n: usize) -> Result<&'a [u8], Error> {
         if n > self.rest.len() {
             return Err(Error::Truncated);

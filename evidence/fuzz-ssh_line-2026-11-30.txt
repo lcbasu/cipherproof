@@ -1,0 +1,13 @@
+# cargo +nightly-2026-11-30 fuzz run ssh_line -- -max_total_time=300
+# date      2026-11-30T06:55:53Z
+# commit    0fb9823 (keys/check)
+# machine   Darwin arm64, rustc 1.102.0-nightly (2be539647 2026-11-29)
+
+INFO: Seed: 3869616028
+#564	INITED cov: 315 ft: 1503 corp: 486/188Kb exec/s: 0 rss: 45Mb
+#63286200	DONE   cov: 335 ft: 1674 corp: 587/192Kb lim: 4096 exec/s: 210253 rss: 692Mb
+Done 63286200 runs in 301 second(s)
+stat::number_of_executed_units: 63286200
+stat::average_exec_per_sec:     210253
+stat::new_units_added:          6854
+crashes found: 0  (fuzz/artifacts/ssh_line has 0 files)
