@@ -1,0 +1,21 @@
+# verify v0.2.0 aarch64-apple-darwin
+# date     2026-11-30T06:24:21Z
+# machine  Darwin arm64
+# workdir  $(mktemp -d) (empty)
+
+$ curl -sSfLO https://github.com/lcbasu/cipherproof/releases/download/v0.2.0/{cipherproof-v0.2.0-aarch64-apple-darwin.tar.gz,SHA256SUMS,SHA256SUMS.sigstore.json}
+        687  SHA256SUMS
+       9927  SHA256SUMS.sigstore.json
+     192477  cipherproof-v0.2.0-aarch64-apple-darwin.tar.gz
+
+$ printf x >> cipherproof-v0.2.0-aarch64-apple-darwin.tar.gz    # tamper: append one byte
+
+$ gh attestation verify cipherproof-v0.2.0-aarch64-apple-darwin.tar.gz --repo lcbasu/cipherproof
+  rejected: no attestation matches this file's digest
+
+$ sha256 check against the signed SHA256SUMS
+  signed  c8f32316bf4415ffe3043bfcfad9ea7198296f820f989c9acaa47c837efb91b5
+  actual  3f45490c700115b1c19f1deddc8880e318b134f56a56f9cad8c87abcb72e973e
+  rejected: mismatch
+
+tampered download rejected

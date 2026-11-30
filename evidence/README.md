@@ -73,7 +73,7 @@ that looks like a TLS handshake or alert record, so the CLI never waits on junk.
 on every pull request. The `rss` figure is libFuzzer's own corpus and
 bookkeeping, not the parser.
 
-### 6. Release v0.1.0: verified, tamper-tested, rebuilt
+### 6. Releases: verified, tamper-tested, rebuilt
 
 Every v0.1.0 binary was built by the public
 [release workflow](https://github.com/lcbasu/cipherproof/actions/runs/46351031787).
@@ -101,6 +101,20 @@ different machine, OS and directory.
 `scripts/reproduce.sh v0.1.0 aarch64` · logs:
 [verify](release-verify-2026-11-30.txt), [tamper](release-tamper-2026-11-30.txt),
 [reproduce](release-reproduce-2026-11-30.txt)
+
+**v0.2.0, same three checks.** Released after `btc` and the Kani proofs
+merged ([release run](https://github.com/lcbasu/cipherproof/actions/runs/46365839745),
+CI reproduced `e2225dad…`). The downloaded binary verifies and runs both
+checks, the tampered copy is rejected, and the Linux ARM64 binary rebuilt on
+this Mac matches the published one byte for byte (`2433b537…`).
+
+![v0.2.0 verification](release-v0.2.0-verify-2026-11-30.png)
+![v0.2.0 tamper test](release-v0.2.0-tamper-2026-11-30.png)
+![v0.2.0 independent rebuild](release-v0.2.0-reproduce-2026-11-30.png)
+
+Logs: [verify](release-v0.2.0-verify-2026-11-30.txt),
+[tamper](release-v0.2.0-tamper-2026-11-30.txt),
+[reproduce](release-v0.2.0-reproduce-2026-11-30.txt)
 
 ### 7. Kani: bounded proofs that the parser can't panic
 
