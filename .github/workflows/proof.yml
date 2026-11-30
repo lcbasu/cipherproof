@@ -40,7 +40,8 @@ jobs:
             CIPHERPROOF=/tmp/t/release/cipherproof scripts/lab.sh' | tee lab.txt
       - name: Publish result
         if: always()
-        run: { echo '```'; cat lab.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+        run: |
+          { echo '```'; cat lab.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
 
   crosscheck:
     if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
@@ -58,4 +59,5 @@ jobs:
             CIPHERPROOF=/tmp/t/release/cipherproof scripts/crosscheck.sh' | tee crosscheck.txt
       - name: Publish result
         if: always()
-        run: { echo '```'; cat crosscheck.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+        run: |
+          { echo '```'; cat crosscheck.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
