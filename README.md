@@ -12,7 +12,8 @@
 <p align="center">
   <b>Harvest now, decrypt never.</b><br>
   One small binary that tells you whether your sites, keys, code and coins
-  would survive the day the math breaks.
+  would survive the day the math breaks.<br>
+  <sub>Built at <a href="https://rivane.ai">Rivane</a>.</sub>
 </p>
 
 <p align="center">
@@ -332,4 +333,4 @@ rather than a public issue. See [SECURITY.md](SECURITY.md).
 
 ## License
 
-MIT or Apache-2.0, at your option.
+MIT or Apache-2.0, at your option. Built at [Rivane](https://rivane.ai).
