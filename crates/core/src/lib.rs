@@ -10,6 +10,7 @@
 /// How ready one thing (a key, a site, a dependency) is for a cryptographic
 /// break.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+#[non_exhaustive]
 pub enum Verdict {
     /// Protected today and against a future quantum computer.
     Ready,
