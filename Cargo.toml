@@ -19,6 +19,8 @@ unsafe_code = "forbid"
 missing_docs = "warn"
 unreachable_pub = "warn"
 unused_qualifications = "warn"
+# `cargo kani` sets cfg(kani) to build the proofs in crates/core/src/proofs.rs.
+unexpected_cfgs = { level = "warn", check-cfg = ["cfg(kani)"] }
 
 [workspace.lints.clippy]
 pedantic = { level = "warn", priority = -1 }
