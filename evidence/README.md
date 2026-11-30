@@ -102,6 +102,30 @@ different machine, OS and directory.
 [verify](release-verify-2026-11-30.txt), [tamper](release-tamper-2026-11-30.txt),
 [reproduce](release-reproduce-2026-11-30.txt)
 
+### 7. Kani: bounded proofs that the parser can't panic
+
+Fuzzing samples inputs; [Kani](https://github.com/model-checking/kani) checks
+all of them up to a bound. Each harness hands the code symbolic bytes and
+lengths, and Kani proves that no path panics, slices out of bounds or
+overflows, and that the stated property holds. A proof holds only within
+its bound.
+
+| Harness | Proves | Bound | Time |
+|---|---|---|---|
+| `parse_server_response_never_panics` | No panic, for every input | every byte value, every length 0..=128 bytes (header, a `ServerHello` and up to 19 extensions) | 299 s |
+| `reader_matches_model` | `u8`, `u16`, `u24`, `take` and `nested` never panic, return exactly the next bytes of the input (same memory, never outside it) and fail exactly when a reference model says so | any 4 chained calls, any `n` and `width`, inputs 0..=12 bytes | 47 s |
+| `writer_prefixes_hold_their_lengths` | `begin`/`finish` never panic, nested two deep; each `finish` writes exactly the bytes written since its `begin`; refusals leave the cursor unchanged | any widths, any body sizes, buffers 0..=12 bytes | 10 s |
+| `writer_rejects_lengths_that_overflow_the_prefix` | A body too long for its prefix is `BadLength` and leaves the prefix zeroed; one that fits is written exactly | widths 1, 2 and 3, every body 0..=257 bytes | 2 s |
+| `client_hello_write_boundary_shapes` | No panic; on `Ok(n)` the record length is `n - 5` and the handshake length `n - 9`; one byte short is `BufferTooSmall`; out-of-range shapes are `BadLength` | every random, session id, name byte and group code, at fixed shapes: smallest (139 B) and largest (492 B) hello, each one byte short, and 254-byte name, 0 and 33 groups | 149 s |
+
+![kani run](kani-2026-11-30.png)
+
+`cargo kani -p cipherproof-core --output-format terse` · [log](kani-2026-11-30.txt).
+Kani 0.68.0, CBMC 6.11.0. CI runs the same proofs on every pull request.
+Times are from a shared, heavily loaded Mac and vary run to run. The
+"unsupported constructs" warning is harmless here: Kani fails any harness
+that reaches one, and all five pass.
+
 ### 8. Bitcoin: three-way crosscheck on public addresses
 
 Each address is checked three ways: cipherproof with mempool.space as the
@@ -141,8 +165,15 @@ checked against every BIP-173 and BIP-350 test vector in the unit tests.
   header. That's why the crosscheck reruns weekly in CI.
 - **Only Linux binaries are reproducible.** macOS and Windows builds are
   attested and signed, but nobody has rebuilt them independently yet.
-- **Fuzzing finds bugs, it can't prove their absence.** Bounded Kani proofs
-  that the parser can't panic are the next step.
+- **Kani proofs hold only within their bounds.** `parse_server_response`
+  is proven panic-free for every input up to 128 bytes; longer replies are
+  covered only by fuzzing. `Reader` and `Writer` are proven on inputs and
+  buffers up to 12 bytes (260 for the prefix-overflow case).
+  `ClientHello::write` is proven only at fixed name lengths, group counts
+  and buffer sizes: with any of those symbolic, CBMC needed over 10 GB and
+  was stopped. Every other shape and buffer size is covered by tests and
+  fuzzing, not by proof. Kani also checks for panics and the stated
+  properties, not that a verdict is right.
 - **Agreement with OpenSSL is not a proof of correctness.** It shows two
   independent implementations reach the same answer. The lab is the stronger
   check, because there the right answer is fixed in advance.
