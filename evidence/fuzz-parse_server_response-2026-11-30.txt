@@ -1,0 +1,16 @@
+# cargo +nightly fuzz run parse_server_response -- -max_total_time=300 -dict=tls.dict
+# date      2026-11-30T03:01:59Z
+# commit    c1f1299 (fuzz/parser, uncommitted targets)
+# machine   Darwin arm64, cargo 1.102.0-nightly (39eba940b 2026-11-27)
+
+INFO: Seed: 2720708583
+INFO: Loaded 1 modules   (1121 inline 8-bit counters): 1121 [0x104d62240, 0x104d626a1), 
+#54	INITED cov: 114 ft: 171 corp: 46/2828b exec/s: 0 rss: 37Mb
+#309954176	DONE   cov: 119 ft: 182 corp: 53/2911b lim: 4096 exec/s: 1029748 rss: 619Mb
+Done 309954176 runs in 301 second(s)
+stat::number_of_executed_units: 309954176
+stat::average_exec_per_sec:     1029748
+stat::new_units_added:          155
+stat::slowest_unit_time_sec:    0
+stat::peak_rss_mb:              619
+crashes found: 0  (fuzz/artifacts/parse_server_response is empty)
